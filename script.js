@@ -290,7 +290,9 @@ function entrarNoSistema() {
     sessionStorage.setItem(CHAVE_SESSAO, "autenticado");
     document.body.classList.add("autenticado");
     $("#telaLogin").style.display = "none";
-    renderTudo();
+    // No celular a tela inicial é o painel (Resumo); no computador continua em Obras
+    if (ehCelular()) { renderTudo(); alternarTela("resumo"); }
+    else renderTudo();
 }
 
 function gerarCodigoRecuperacao() {
@@ -857,6 +859,7 @@ document.addEventListener("DOMContentLoaded", () => {
         preencherSelPessoas($("#selResponsavel"), "");
         $("#tituloEquip").textContent = "Novo equipamento";
         $("#grupoQtdEquip").hidden = false;
+        $("#historicoEquip").innerHTML = "";
         $("#dlgEquip").showModal();
     });
     $("#cancelaEquip").addEventListener("click", () => $("#dlgEquip").close());
@@ -901,6 +904,7 @@ document.addEventListener("DOMContentLoaded", () => {
             $("#tituloEquip").textContent = "Editar equipamento";
             $("#grupoQtdEquip").hidden = true;
             f.nome.value = eq.nome; f.tipo.value = eq.tipo; f.status.value = eq.status;
+            $("#historicoEquip").innerHTML = htmlHistorico((a) => mesmoTexto(a.item, eq.nome) && mesmoTexto(a.obra, nomeObra(eq.obra)));
             $("#dlgEquip").showModal();
             return;
         }
@@ -1801,7 +1805,8 @@ function abrirModalDetalhesDesligado(d) {
     <div class="item-detalhe-bloco">
       <strong>Equipamentos e Status de Devolução</strong>
       <span>${itensListaHtml}</span>
-    </div>`;
+    </div>
+    ${htmlHistorico((a) => mesmoTexto(a.item, d.nome))}`;
 
     const btnBaixa = $("#btnAcaoBaixaPeloDetalhe");
     const rotuloConcluido = $("#rotuloBaixaConcluida");
@@ -1841,13 +1846,13 @@ function abrirModalDetalhesFuncionario(func) {
     if (temReserva) {
         const r = func.reserva;
         blocoReservaHtml = `
-      <div class="item-detalhe-bloco" style="border-left: 3px solid var(--cinza-sidebar);">
+      <div class="item-detalhe-bloco">
         <strong>Equipamento Reserva em Uso</strong>
         <span><strong>Sim</strong> — ${escapar(r.equipamento)}</span><br>
         <small style="color: var(--texto-suave); display: inline-block; margin-top: 3px;">
           Entregue em: <strong>${formatarDataSimples(r.dataEntrega)}</strong>
         </small>
-        <div style="margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--borda-suave);">
+        <div style="margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(0, 0, 0, 0.06);">
           <strong style="margin-bottom: 2px;">Termo de Responsabilidade (Equip. Reserva)</strong>
           <span>Situação: <strong>${escapar(r.termoStatus || "Pendente")}</strong></span><br>
           <small style="color: var(--texto-suave);">
@@ -1875,7 +1880,8 @@ function abrirModalDetalhesFuncionario(func) {
         Devolvido assinado em: <strong>${formatarDataSimples(func.dataTermoDevolvido)}</strong>
       </small>
     </div>
-    ${blocoReservaHtml}`;
+    ${blocoReservaHtml}
+    ${htmlHistorico((a) => mesmoTexto(a.item, func.nome))}`;
     $("#dlgDetalhesFunc").showModal();
 }
 
@@ -1977,7 +1983,7 @@ function adicionarLinhaEquipamentoForm(tipoVal = "Notebook", marcaVal = "", data
     const container = $("#containerEquipamentosForm");
     const div = document.createElement("div");
     div.className = "linha-equipamento-form";
-    div.style.cssText = "background: #fafaf8; border: 1px solid var(--borda-suave); padding: 10px; border-radius: var(--raio); display: grid; gap: 8px;";
+    div.style.cssText = "display: grid; gap: 8px;";
 
     div.innerHTML = `
     <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -2156,7 +2162,7 @@ function renderDesligados() {
         <td><span class="nome-destaque"><strong>${escapar(d.nome)}</strong></span> ${etiqueta}</td>
         <td style="text-align: right;">
           <button class="btn btn-light" type="button" style="padding: 4px 8px; font-size: 0.75rem;">Ver Detalhes</button>
-          <button class="btn btn-light" type="button" data-remover-desligado="${escapar(d.id)}" style="padding: 4px 8px; font-size: 0.75rem; color: var(--vermelho-aveludado); border-color: var(--vermelho-borda-suave); margin-left: 4px;">Remover</button>
+          <button class="btn btn-light" type="button" data-remover-desligado="${escapar(d.id)}" style="padding: 4px 8px; font-size: 0.75rem; color: var(--vermelho-aveludado); margin-left: 4px;">Remover</button>
         </td>
       </tr>`;
     }).join("");
@@ -2306,7 +2312,7 @@ function renderFuncionarios() {
         <td><span class="nome-destaque"><strong>${escapar(g.nome)}</strong></span> ${etiqueta}${totalEquips > 1 ? ` <span class="func-qtd-equips" title="Clique para ver todos os equipamentos">${totalEquips} equipamentos</span>` : ""}${empresas ? `<br><small style="color: var(--texto-suave);">${escapar(empresas)}</small>` : ""}${achados}</td>
         <td style="text-align: right;">
           <button class="btn btn-light" type="button" style="padding: 4px 8px; font-size: 0.75rem;">${totalEquips > 1 ? "Ver Equipamentos" : "Ver Detalhes"}</button>
-          ${unico ? `<button class="btn btn-light" type="button" data-remover-ativo="${escapar(regs[0].id)}" style="padding: 4px 8px; font-size: 0.75rem; color: var(--vermelho-aveludado); border-color: var(--vermelho-borda-suave); margin-left: 4px;">Remover</button>` : ""}
+          ${unico ? `<button class="btn btn-light" type="button" data-remover-ativo="${escapar(regs[0].id)}" style="padding: 4px 8px; font-size: 0.75rem; color: var(--vermelho-aveludado); margin-left: 4px;">Remover</button>` : ""}
         </td>
       </tr>`;
     }).join("");
@@ -2523,6 +2529,7 @@ function renderTudo() {
         renderSolicitacoes();
         $("#btnNovoEquip").hidden = (obraAtual === "todas");
     }
+    renderHistoricoObra();
 
     renderAuditoria();
     if (telaAtual === "resumo") renderResumoObras();
@@ -2801,11 +2808,7 @@ function renderResumoObras() {
       <td style="text-align: center;"><span class="badge manutencao">${totalEmUsoGeral}</span></td>
     </tr>`;
 
-    $("#kpisResumo").innerHTML = [
-        ["total", sT, "Equipamentos em Obras"], ["ok", sU, "Em Uso nas Obras"],
-        ["alerta", totalEstoqueGeral, "Total de Itens no Estoque"], ["parado", sP, "Equip. Parados"]
-    ].map(([cls, v, rot]) => `<div class="kpi ${cls}"><div class="kpi-valor">${v}</div><div class="kpi-rotulo">${rot}</div></div>`).join("");
-
+    renderPainelInicial({ sT, sU, sM, sP, totalEstoqueGeral });
     aplicarBuscaResumo();
 }
 
@@ -2920,6 +2923,9 @@ function abrirModalItemEstoque(item) {
     } else {
         $("#inputClassificacaoAuto").value = "Equipamento";
     }
+    $("#historicoItemEstoque").innerHTML = item
+        ? htmlHistorico((a) => mesmoTexto(a.item, item.nome) && mesmoTexto(a.obra, nomeGaiola(item.gaiola)))
+        : "";
     $("#dlgItemEstoque").showModal();
 }
 
@@ -3317,3 +3323,180 @@ ${htmlConteudo}
         try { el.setSelectionRange(ini, fim); } catch (e) { /* campo sem seleção */ }
     }, true);
 })();
+/* ==========================================================================
+   EXPERIÊNCIA MOBILE: painel inicial, histórico, atalhos e tabelas em cartões
+   ========================================================================== */
+
+const MQ_CELULAR = "(max-width: 860px)";
+function ehCelular() { return window.matchMedia(MQ_CELULAR).matches; }
+
+const mesmoTexto = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+
+/* Bloco "Histórico de alterações" usado nas telas de detalhe */
+function htmlHistorico(filtro, limite = 8) {
+    const lista = estado.auditoria.filter(filtro);
+    const itens = lista.slice(0, limite).map((a) => `
+      <li class="historico-item">
+        <span class="historico-ponto ${a.cat === "remocao" || a.cat === "desligamento" ? "perigo" : ""}"></span>
+        <div>
+          <strong>${escapar(a.acao)}</strong>
+          ${a.detalhes ? `<small>${escapar(a.detalhes)}</small>` : ""}
+          <time>${formatarDataHora(a.data)}</time>
+        </div>
+      </li>`).join("");
+    return `
+    <div class="historico-bloco">
+      <div class="historico-titulo">Histórico de alterações${lista.length > limite ? ` <span>(${limite} de ${lista.length})</span>` : ""}</div>
+      ${itens ? `<ul class="historico-ul">${itens}</ul>` : `<p class="historico-vazio">Nenhuma alteração registrada.</p>`}
+    </div>`;
+}
+
+function renderHistoricoObra() {
+    const painel = $("#painelHistoricoObra");
+    if (!painel) return;
+    const o = estado.obras.find((x) => x.id === obraAtual);
+    const mostrar = !painelGradeAberto && !!o;
+    painel.hidden = !mostrar;
+    if (mostrar) $("#historicoObra").innerHTML = htmlHistorico((a) => mesmoTexto(a.obra, o.nome), 10);
+}
+
+/* ---------- Painel inicial (Resumo) ---------- */
+function saudacao() {
+    const h = new Date().getHours();
+    return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+}
+
+function iconeSvg(id, cls = "kpi-icone-svg") {
+    return `<svg class="${cls}" aria-hidden="true"><use href="#${id}"></use></svg>`;
+}
+
+function renderPainelInicial(t) {
+    const ola = $("#dashOla");
+    if (!ola) return;
+    ola.textContent = `${saudacao()} 👋`;
+    $("#dashData").textContent = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" });
+
+    const funcAtivos = agruparFuncionarios(estado.funcionarios);
+    const solicPend = estado.solicitacoes.filter((s) => (s.situacao || "Pendente") === "Pendente");
+
+    const cards = [
+        ["total", "ic-equip", t.sT, "Equipamentos em obras", "equip:"],
+        ["", "ic-obras", estado.obras.length, "Obras cadastradas", "obras"],
+        ["", "ic-uso", t.sU, "Em uso", "equip:online"],
+        [t.sM ? "alerta" : "", "ic-manut", t.sM, "Em manutenção", "equip:manutencao"],
+        ["", "ic-alerta", t.sP, "Parados", "equip:parado"],
+        [solicPend.length ? "alerta" : "", "ic-solic", solicPend.length, "Solicitações pendentes", "solic:Pendente"],
+        ["", "ic-funcionarios", funcAtivos.length, "Funcionários ativos", "func:ativos"],
+        ["", "ic-desligado", estado.desligados.length, "Funcionários desligados", "func:desligados"],
+        ["", "ic-estoque", t.totalEstoqueGeral, "Itens no estoque", "estoque"]
+    ];
+    $("#kpisResumo").innerHTML = cards.map(([cls, ic, v, rot, ir]) => `
+      <button type="button" class="kpi kpi-card ${cls}" data-ir="${ir}">
+        <span class="kpi-icone">${iconeSvg(ic)}</span>
+        <span class="kpi-valor">${v}</span>
+        <span class="kpi-rotulo">${rot}</span>
+      </button>`).join("");
+
+    // Alertas importantes
+    const alertas = [];
+    const urgentes = solicPend.filter((s) => s.urgencia === "Alta").length;
+    if (urgentes) alertas.push(["perigo", `${urgentes} solicitação(ões) com urgência alta`, "Aguardando aprovação", "solic:Pendente"]);
+    else if (solicPend.length) alertas.push(["", `${solicPend.length} solicitação(ões) pendente(s)`, "Aguardando aprovação", "solic:Pendente"]);
+    if (t.sM) alertas.push(["perigo", `${t.sM} equipamento(s) em manutenção`, "Acompanhe o retorno às obras", "equip:manutencao"]);
+    const funcManut = funcAtivos.filter((g) => g.registros.some((f) => (f.equipamentos || []).some((e) => e.status === "Em manutenção"))).length;
+    if (funcManut) alertas.push(["", `${funcManut} funcionário(s) com equipamento em manutenção`, "Verifique equipamento reserva", "func:ativos"]);
+    const termoPend = funcAtivos.filter((g) => g.registros.some((f) => (f.termoStatus || "Pendente") !== "Entregue")).length;
+    if (termoPend) alertas.push(["", `${termoPend} termo(s) de responsabilidade pendente(s)`, "Funcionários ativos", "func:ativos"]);
+    const devolPend = estado.desligados.filter((d) => !d.devolvido).length;
+    if (devolPend) alertas.push(["perigo", `${devolPend} desligado(s) com devolução pendente`, "Registre a baixa dos equipamentos", "func:desligados"]);
+    const cincoDias = estado.estoque.filter((i) => i.status === "Em uso" && Date.now() - (i.dataEntrada || 0) >= 5 * 86400000).length;
+    if (cincoDias) alertas.push(["", `${cincoDias} item(ns) do estoque em uso há 5+ dias`, "Gaiolas de estoque", "estoque"]);
+    const ultBackup = Number(localStorage.getItem(CHAVE_BACKUP) || 0);
+    const diasBackup = ultBackup ? Math.floor((Date.now() - ultBackup) / 86400000) : null;
+    if (diasBackup === null || diasBackup >= DIAS_LEMBRETE) {
+        alertas.push(["perigo", diasBackup === null ? "Nenhum backup salvo ainda" : `Último backup há ${diasBackup} dia(s)`, "Toque para salvar um backup agora", "backup"]);
+    }
+
+    $("#dashAlertas").innerHTML = alertas.length
+        ? alertas.map(([cls, titulo, sub, ir]) => `
+          <button type="button" class="alerta-item ${cls}" data-ir="${ir}">
+            <span class="alerta-icone">${iconeSvg("ic-alerta", "icone-pequeno")}</span>
+            <span class="alerta-texto"><strong>${escapar(titulo)}</strong><small>${escapar(sub)}</small></span>
+            ${iconeSvg("ic-seta", "icone-pequeno alerta-seta")}
+          </button>`).join("")
+        : `<div class="alerta-ok">${iconeSvg("ic-uso", "icone-pequeno")} Tudo em ordem. Nenhum alerta no momento.</div>`;
+}
+
+/* Navegação a partir dos cartões, alertas e atalhos do painel */
+function irPara(destino) {
+    const [tipo, valor] = String(destino).split(":");
+    if (tipo === "obras") { painelGradeAberto = true; alternarTela("obras"); }
+    else if (tipo === "equip" || tipo === "solic") {
+        obraAtual = "todas";
+        painelGradeAberto = false;
+        alternarTela("obras");
+        if (tipo === "equip") {
+            $("#filtroStatus").value = valor || "";
+            renderTabela(); renderKpis();
+            $("#painelEquipamentos").scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+            $("#filtroSituacao").value = valor || "";
+            renderSolicitacoes(); atualizarLimparSolic();
+            $("#painelSolicitacoes").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+    }
+    else if (tipo === "func") { abaFuncionariosAtual = valor || "ativos"; alternarTela("funcionarios"); }
+    else if (tipo === "estoque") { painelGradeGaiolasAberto = true; alternarTela("estoque"); }
+    else if (tipo === "auditoria") alternarTela("auditoria");
+    else if (tipo === "backup") $("#btnBackup").click();
+}
+
+function executarAtalho(nome) {
+    if (nome === "nova-obra") abrirNovaObra();
+    else if (nome === "novo-func") { alternarTela("funcionarios"); abrirModalFuncionario(); }
+    else if (nome === "nova-solic") $("#btnNovaSolic").click();
+    else irPara(nome);
+}
+
+/* ---------- Tabelas viram cartões no celular ----------
+   Cada célula recebe data-label com o título da coluna; o CSS usa esse rótulo. */
+function rotularTabela(table) {
+    const ths = [...table.querySelectorAll("thead th")].map((th) => th.textContent.replace(/[↕▲▼]/g, "").trim());
+    table.querySelectorAll("tbody tr, tfoot tr").forEach((tr) => {
+        let col = 0;
+        [...tr.children].forEach((td) => {
+            const rot = ths[col] || "";
+            if (td.dataset.label !== rot) td.dataset.label = rot;
+            col += td.colSpan || 1;
+        });
+    });
+}
+
+function iniciarTabelasResponsivas() {
+    const tabelas = document.querySelectorAll(".tabela-wrap table");
+    tabelas.forEach((table) => {
+        table.classList.add("tabela-cartoes");
+        rotularTabela(table);
+        new MutationObserver(() => rotularTabela(table)).observe(table, { childList: true, subtree: true });
+    });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    iniciarTabelasResponsivas();
+
+    on("#kpisResumo", "click", (ev) => {
+        const card = ev.target.closest("[data-ir]");
+        if (card) irPara(card.dataset.ir);
+    });
+    on("#dashAlertas", "click", (ev) => {
+        const item = ev.target.closest("[data-ir]");
+        if (item) irPara(item.dataset.ir);
+    });
+    on("#dashAtalhos", "click", (ev) => {
+        const at = ev.target.closest("[data-atalho]");
+        if (at) executarAtalho(at.dataset.atalho);
+    });
+
+    // Fecha o menu "Mais" ao trocar de tamanho de tela
+    window.matchMedia(MQ_CELULAR).addEventListener("change", () => $("#sidebar").classList.remove("aberta"));
+});

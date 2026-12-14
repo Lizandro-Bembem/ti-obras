@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#161616">
 </head>
@@ -42,6 +42,30 @@
   </symbol>
   <symbol id="ic-instalar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M12 3v11M7 9l5 5 5-5M4 20h16"/>
+  </symbol>
+  <symbol id="ic-equip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>
+  </symbol>
+  <symbol id="ic-uso" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 6L9 17l-5-5"/>
+  </symbol>
+  <symbol id="ic-manut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6z"/>
+  </symbol>
+  <symbol id="ic-solic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 4h6l1 2h3v15H5V6h3l1-2z"/><path d="M9 12h6M9 16h4"/>
+  </symbol>
+  <symbol id="ic-alerta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18h.01"/>
+  </symbol>
+  <symbol id="ic-desligado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="10" cy="8" r="3.4"/><path d="M3.5 20c.9-3.4 3.4-4.9 6.5-4.9 1.6 0 3 .4 4.1 1.2M16 16l5 5M21 16l-5 5"/>
+  </symbol>
+  <symbol id="ic-backup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>
+  </symbol>
+  <symbol id="ic-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 6l6 6-6 6"/>
   </symbol>
   <symbol id="ic-fechar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
     <path d="M6 6l12 12M18 6L6 18"/>
@@ -132,7 +156,7 @@
       <header class="topbar">
         <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">☰</button>
         <button class="btn btn-light btn-toggle-sidebar" type="button" title="Recolher/expandir menu" aria-label="Recolher/expandir menu"><span></span><span></span><span></span></button>
-        <button type="button" class="btn btn-light" id="btnVoltarListaObras" hidden style="margin-right: 6px; font-weight: 600;">← Voltar</button>
+        <button type="button" class="btn btn-light btn-voltar" id="btnVoltarListaObras" hidden>← Voltar</button>
         <div>
           <h1 id="tituloObra">Obras</h1>
           <p class="sub" id="subObra"></p>
@@ -252,6 +276,14 @@
             <button type="button" class="btn btn-ghost-escuro" id="btnVerTodasSolic" hidden>Ver todas as solicitações</button>
           </div>
         </div>
+      </section>
+
+      <!-- Histórico de alterações da obra selecionada -->
+      <section class="painel" id="painelHistoricoObra" hidden>
+        <div class="painel-head">
+          <h2>Histórico de alterações</h2>
+        </div>
+        <div class="historico-lista" id="historicoObra"></div>
       </section>
     </div>
 
@@ -376,26 +408,22 @@
           </div>
         </div>
 
-        <div class="barra-filtros" style="gap: 8px; padding: 10px 16px; align-items: center; flex-wrap: wrap;">
-          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-            <span style="font-size: 0.75rem; font-weight: 600; margin-right: 2px;">Categoria:</span>
-            <button type="button" class="btn btn-light ativo-filtro-audit" data-filtro-audit="todos" style="padding: 3px 8px; font-size: 0.74rem;">Todos</button>
-            <button type="button" class="btn btn-light" data-filtro-audit="novo" style="padding: 3px 8px; font-size: 0.74rem;">Novos</button>
-            <button type="button" class="btn btn-light" data-filtro-audit="edicao" style="padding: 3px 8px; font-size: 0.74rem;">Edições</button>
-            <button type="button" class="btn btn-light" data-filtro-audit="desligamento" style="padding: 3px 8px; font-size: 0.74rem;">Desligamentos</button>
-            <button type="button" class="btn btn-light" data-filtro-audit="remocao" style="padding: 3px 8px; font-size: 0.74rem;">Remoções</button>
-            <button type="button" class="btn btn-light" data-filtro-audit="exportacao" style="padding: 3px 8px; font-size: 0.74rem;">Exportações</button>
+        <div class="barra-filtros barra-filtros-audit">
+          <div class="filtro-chips">
+            <span class="filtro-rotulo">Categoria:</span>
+            <button type="button" class="btn btn-light ativo-filtro-audit" data-filtro-audit="todos">Todos</button>
+            <button type="button" class="btn btn-light" data-filtro-audit="novo">Novos</button>
+            <button type="button" class="btn btn-light" data-filtro-audit="edicao">Edições</button>
+            <button type="button" class="btn btn-light" data-filtro-audit="desligamento">Desligamentos</button>
+            <button type="button" class="btn btn-light" data-filtro-audit="remocao">Remoções</button>
+            <button type="button" class="btn btn-light" data-filtro-audit="exportacao">Exportações</button>
           </div>
 
-          <div style="display: flex; align-items: center; gap: 6px; margin-left: auto; flex-wrap: wrap;">
-            <span style="font-size: 0.75rem; font-weight: 600;">Período:</span>
-            <label style="font-size: 0.73rem; font-weight: 400; gap: 3px; display: flex; align-items: center;">
-              De: <input type="date" id="filtroDataInicio" style="padding: 3px 6px; font-size: 0.74rem;">
-            </label>
-            <label style="font-size: 0.73rem; font-weight: 400; gap: 3px; display: flex; align-items: center;">
-              Até: <input type="date" id="filtroDataFim" style="padding: 3px 6px; font-size: 0.74rem;">
-            </label>
-            <button type="button" class="btn-link" id="limparFiltrosDataAudit" style="font-size: 0.72rem; padding: 2px 4px;" hidden>Limpar datas</button>
+          <div class="filtro-periodo">
+            <span class="filtro-rotulo">Período:</span>
+            <label>De: <input type="date" id="filtroDataInicio" class="filtro-data"></label>
+            <label>Até: <input type="date" id="filtroDataFim" class="filtro-data"></label>
+            <button type="button" class="btn-link" id="limparFiltrosDataAudit" hidden>Limpar datas</button>
           </div>
         </div>
 
@@ -434,7 +462,35 @@
         </div>
       </header>
 
-      <section class="kpis" id="kpisResumo"></section>
+      <!-- Painel inicial: saudação, indicadores, alertas e atalhos -->
+      <section class="dash-saudacao">
+        <div>
+          <p class="dash-ola" id="dashOla">Olá</p>
+          <h2 class="dash-titulo">Equipe de TI</h2>
+          <p class="dash-data" id="dashData"></p>
+        </div>
+        <img class="dash-logo" src="logo.jpg" alt="Campbel">
+      </section>
+
+      <section class="kpis kpis-dash" id="kpisResumo"></section>
+
+      <section class="dash-grade">
+        <div class="dash-bloco">
+          <h3 class="dash-bloco-titulo">Alertas importantes</h3>
+          <div class="dash-alertas" id="dashAlertas"></div>
+        </div>
+        <div class="dash-bloco">
+          <h3 class="dash-bloco-titulo">Atalhos</h3>
+          <div class="dash-atalhos" id="dashAtalhos">
+            <button type="button" class="atalho" data-atalho="nova-obra"><svg class="icone-atalho"><use href="#ic-obras"></use></svg><span>Nova obra</span></button>
+            <button type="button" class="atalho" data-atalho="novo-func"><svg class="icone-atalho"><use href="#ic-funcionarios"></use></svg><span>Novo funcionário</span></button>
+            <button type="button" class="atalho" data-atalho="nova-solic"><svg class="icone-atalho"><use href="#ic-solic"></use></svg><span>Solicitação</span></button>
+            <button type="button" class="atalho" data-atalho="estoque"><svg class="icone-atalho"><use href="#ic-estoque"></use></svg><span>Gaiolas</span></button>
+            <button type="button" class="atalho" data-atalho="auditoria"><svg class="icone-atalho"><use href="#ic-auditoria"></use></svg><span>Auditoria</span></button>
+            <button type="button" class="atalho atalho-destaque" data-atalho="backup"><svg class="icone-atalho"><use href="#ic-backup"></use></svg><span>Salvar backup</span></button>
+          </div>
+        </div>
+      </section>
 
       <!-- Quadro de Obras -->
       <section class="painel">
@@ -465,7 +521,7 @@
       </section>
 
       <!-- Quadro Geral do Estoque por Gaiola -->
-      <section class="painel" style="margin-top: 20px;">
+      <section class="painel">
         <div class="painel-head">
           <h2>Quadro Geral do Estoque (Gaiolas 01 a 06)</h2>
         </div>
@@ -493,7 +549,7 @@
       <header class="topbar">
         <button class="menu-toggle" id="menuToggleEstoque" aria-label="Abrir menu">☰</button>
         <button class="btn btn-light btn-toggle-sidebar" type="button" title="Recolher/expandir menu" aria-label="Recolher/expandir menu"><span></span><span></span><span></span></button>
-        <button type="button" class="btn btn-light" id="btnVoltarListaGaiolas" hidden style="margin-right: 6px; font-weight: 600;">← Voltar</button>
+        <button type="button" class="btn btn-light btn-voltar" id="btnVoltarListaGaiolas" hidden>← Voltar</button>
         <div>
           <h1 id="tituloGaiola">Estoque</h1>
           <p class="sub" id="subGaiola">Gerenciamento das gaiolas de armazenamento</p>
@@ -695,7 +751,7 @@
       <button type="button" class="btn btn-primary" id="btnConcluirManutencaoDetalhe" hidden>Concluir Manutenção</button>
       <button type="button" class="btn btn-light" id="btnGerenciarReservaDetalhe" hidden>Gerenciar Reserva</button>
       <button type="button" class="btn btn-light" id="btnEditarPeloDetalhe">Editar</button>
-      <button type="button" class="btn btn-light" id="btnDesligarPeloDetalhe" style="color: var(--vermelho-aveludado); border-color: var(--vermelho-borda-suave);">Desligar</button>
+      <button type="button" class="btn btn-light btn-perigo-suave" id="btnDesligarPeloDetalhe">Desligar</button>
       <button type="button" class="btn btn-perigo" id="btnRemoverAtivoPeloDetalhe">Remover Funcionário</button>
     </div>
   </div>
@@ -773,7 +829,7 @@
 
     <div style="font-size: 0.82rem; font-weight: 600; color: var(--texto-principal); margin-top: 4px;">Equipamento(s) Entregue(s)</div>
     <div id="containerEquipamentosForm" style="display: grid; gap: 10px;"></div>
-    <button type="button" class="btn btn-light" id="btnAddEquipForm" style="width: 100%; border-style: dashed;">+ Adicionar outro equipamento</button>
+    <button type="button" class="btn btn-light" id="btnAddEquipForm" style="width: 100%;">+ Adicionar outro equipamento</button>
 
     <div class="divisor-interno-form"></div>
 
@@ -939,6 +995,7 @@
       </select>
     </label>
     <label id="grupoQtdEquip" hidden>Quantidade a cadastrar <input name="qtd" type="number" min="1" max="50" value="1"></label>
+    <div id="historicoEquip"></div>
     <div class="dlg-actions">
       <button type="button" class="btn btn-light" id="cancelaEquip">Cancelar</button>
       <button type="submit" class="btn btn-primary" id="btnSalvarEquip">Salvar equipamento</button>
@@ -1041,7 +1098,7 @@
       </select>
     </label>
 
-    <label id="rotuloTipoRegistro">Classificação <input type="text" id="inputClassificacaoAuto" value="Equipamento" disabled style="background: #f1f1ee; font-weight: 600;"></label>
+    <label id="rotuloTipoRegistro">Classificação <input type="text" id="inputClassificacaoAuto" value="Equipamento" disabled style="font-weight: 600;"></label>
 
     <label>Tipo
       <select name="tipo" id="selTipoItemEstoque" style="transition: all 0.3s ease; animation: fadeInSelect 0.4s ease;">
@@ -1086,6 +1143,8 @@
       </select>
     </label>
 
+    <div id="historicoItemEstoque"></div>
+
     <div class="dlg-actions">
       <button type="button" class="btn btn-light" id="cancelaItemEstoque">Cancelar</button>
       <button type="submit" class="btn btn-primary">Salvar Item</button>
@@ -1095,6 +1154,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="script.js?v=10"></script>
+<script src="script.js?v=11"></script>
 </body>
 </html>
