@@ -257,16 +257,6 @@ body {
 .sub { color: var(--texto-suave); font-size: 0.8rem; font-weight: 400; }
 .sub strong { font-weight: 600; color: var(--texto-principal); }
 .actions { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
-.menu-toggle {
-    display: none;
-    background: var(--cinza-sidebar);
-    color: #ffffff;
-    border: 0;
-    border-radius: var(--raio);
-    padding: 5px 8px;
-    font-size: 0.9rem;
-    cursor: pointer;
-}
 
 /* ---------- KPIs ---------- */
 .kpis {
@@ -809,7 +799,6 @@ body.autenticado .login { display: none; }
         transform: translateX(-100%);
     }
     .sidebar.aberta { transform: none; }
-    .menu-toggle { display: block; }
     .btn-toggle-sidebar { display: none; }
     .main { padding: 14px 12px 26px; }
     .actions { margin-left: 0; width: 100%; }
@@ -2016,4 +2005,91 @@ dialog .btn-light.btn-perigo-suave { background: var(--vermelho-fundo-suave); bo
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
     }
+}
+
+/* ==========================================================================
+   17. RITMO DAS ANIMAÇÕES (v13)
+   Páginas: ~400 ms · microinterações: 250–350 ms · curva de desaceleração natural
+   (a seção de Estoque/Gaiolas mantém seus próprios efeitos)
+   ========================================================================== */
+:root {
+    --curva-suave: cubic-bezier(0.22, 1, 0.36, 1);      /* desacelera suavemente, sem tranco */
+    --curva-mola: cubic-bezier(0.34, 1.18, 0.5, 1);     /* leve acomodação no final */
+    --t-pagina: 0.4s;
+    --t-micro: 0.3s;
+}
+
+/* Troca de páginas e entrada dos conteúdos */
+@keyframes paginaEntrar {
+    from { opacity: 0; transform: translate3d(calc(var(--dir-entrada, 1) * 12px), 0, 0); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes conteudoSubir {
+    from { opacity: 0; transform: translate3d(0, 10px, 0); }
+    to { opacity: 1; transform: none; }
+}
+.pagina-entrando { animation: paginaEntrar var(--t-pagina) var(--curva-suave); }
+.pagina-entrando .kpi-grupo,
+.pagina-entrando .dash-bloco { animation: conteudoSubir 0.45s var(--curva-suave) both; }
+.pagina-entrando .kpi-grupo:nth-child(2) { animation-delay: 0.06s; }
+.pagina-entrando .kpi-grupo:nth-child(3) { animation-delay: 0.12s; }
+.pagina-entrando .dash-bloco { animation-delay: 0.14s; }
+.pagina-entrando .dash-bloco + .dash-bloco { animation-delay: 0.2s; }
+.painel-grade-obras { transition: opacity 0.38s var(--curva-suave), transform 0.38s var(--curva-suave); }
+.painel-grade-obras.aberto { animation: fadeInDown 0.38s var(--curva-suave) forwards; }
+#corpoSolic tr { animation: surgirLinhaSolic 0.32s var(--curva-suave) forwards; }
+
+/* Menu lateral / menu "Mais" */
+.sidebar { transition: width 0.35s var(--curva-suave), padding 0.35s var(--curva-suave), transform 0.38s var(--curva-suave); }
+.menu-item-btn { transition: background var(--t-micro) var(--curva-suave), color var(--t-micro) var(--curva-suave); }
+.menu-item-btn::after { transition: transform 0.35s var(--curva-mola); }
+.menu-item-btn.tocado { animation: menuToque 0.32s var(--curva-suave); }
+@keyframes menuToque {
+    0% { transform: scale(1); }
+    40% { transform: scale(0.975); }
+    100% { transform: scale(1); }
+}
+
+/* Botões, cartões e elementos interativos (fora de Estoque/Gaiolas) */
+.main > div:not(#paginaEstoque) .btn,
+dialog:not(#dlgItemEstoque) .btn,
+.dash-atalhos .atalho {
+    transition: background var(--t-micro) var(--curva-suave), color var(--t-micro) var(--curva-suave),
+        box-shadow var(--t-micro) var(--curva-suave), transform 0.25s var(--curva-suave);
+}
+.main > div:not(#paginaEstoque) .kpi,
+.kpi-card,
+.caixa-func-card,
+.alerta-item,
+.dash-bloco {
+    transition: transform var(--t-micro) var(--curva-suave), box-shadow var(--t-micro) var(--curva-suave),
+        background var(--t-micro) var(--curva-suave);
+}
+.main > div:not(#paginaEstoque) .linha-clicavel,
+.main > div:not(#paginaEstoque) .nome-destaque { transition: background 0.25s var(--curva-suave), color 0.25s var(--curva-suave); }
+.toast { transition: transform 0.35s var(--curva-suave), opacity 0.35s var(--curva-suave); }
+
+@media (max-width: 860px) {
+    /* Rodapé: pílula desliza até a aba e o ícone responde ao toque */
+    .bottom-nav-indicador.pronto {
+        transition: transform 0.42s var(--curva-mola), width 0.42s var(--curva-suave), opacity 0.3s ease;
+    }
+    .bottom-nav-item { transition: color var(--t-micro) var(--curva-suave); }
+    .bottom-nav-item .icone-nav { transition: transform 0.25s var(--curva-suave), color var(--t-micro) var(--curva-suave); }
+    .bottom-nav-item.tocado .icone-nav { animation: iconePular 0.45s var(--curva-suave); }
+    @keyframes iconePular {
+        0% { transform: translateY(0) scale(1); }
+        40% { transform: translateY(-3px) scale(1.1); }
+        100% { transform: translateY(0) scale(1); }
+    }
+
+    .sidebar.aberta .menu-item-btn { animation: menuEntrar 0.4s var(--curva-suave) both; }
+    .sidebar.aberta .menu-item-btn:nth-child(2) { animation-delay: 0.03s; }
+    .sidebar.aberta .menu-item-btn:nth-child(3) { animation-delay: 0.06s; }
+    .sidebar.aberta .menu-item-btn:nth-child(4) { animation-delay: 0.09s; }
+    .sidebar.aberta .menu-item-btn:nth-child(5) { animation-delay: 0.12s; }
+    .sidebar.aberta .menu-item-btn:nth-child(n+6) { animation-delay: 0.15s; }
+
+    .btn-filtros-avancados::after { transition: transform var(--t-micro) var(--curva-suave); }
+    .avancados-abertos .filtros-avancados { animation: conteudoSubir 0.32s var(--curva-suave); }
 }

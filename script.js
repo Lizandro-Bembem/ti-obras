@@ -945,11 +945,9 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".btn-toggle-sidebar").forEach((b) => {
         b.addEventListener("click", () => document.body.classList.toggle("menu-recolhido"));
     });
-    ["#menuToggle", "#menuToggleFunc", "#menuToggleAudit", "#menuToggleResumo", "#menuToggleEstoque"].forEach((s) =>
-        on(s, "click", () => $("#sidebar").classList.toggle("aberta")));
     document.addEventListener("click", (ev) => {
         const sb = $("#sidebar");
-        if (sb.classList.contains("aberta") && !ev.target.closest("#sidebar, .menu-toggle, #btnTabMais")) sb.classList.remove("aberta");
+        if (sb.classList.contains("aberta") && !ev.target.closest("#sidebar, #btnTabMais")) sb.classList.remove("aberta");
     });
 
     // ----- Solicitações -----
