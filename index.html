@@ -2,7 +2,11 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <script>
+    // Marca o iPhone antes da página desenhar, para o ajuste da área superior não "pular" na tela
+    if (/iPhone|iPod/.test(navigator.userAgent)) document.documentElement.classList.add("iphone");
+  </script>
   <title>Monitoramento de TI em Obras</title>
   <meta name="description" content="Sistema de monitoramento de equipamentos de TI, solicitações, funcionários e estoque das obras. Funciona offline.">
   <link rel="icon" type="image/png" href="favicon.png">
@@ -14,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#161616">
 </head>
@@ -408,9 +412,9 @@
           </div>
         </div>
 
-        <div class="barra-filtros barra-filtros-audit">
+        <div class="barra-filtros barra-filtros-audit" id="barraFiltrosAudit">
           <div class="filtro-chips">
-            <span class="filtro-rotulo">Categoria:</span>
+            <span class="filtro-rotulo">Tipo de ação:</span>
             <button type="button" class="btn btn-light ativo-filtro-audit" data-filtro-audit="todos">Todos</button>
             <button type="button" class="btn btn-light" data-filtro-audit="novo">Novos</button>
             <button type="button" class="btn btn-light" data-filtro-audit="edicao">Edições</button>
@@ -419,11 +423,29 @@
             <button type="button" class="btn btn-light" data-filtro-audit="exportacao">Exportações</button>
           </div>
 
+          <button type="button" class="btn btn-light btn-filtros-avancados" id="btnFiltrosAvancadosAudit" aria-expanded="false" aria-controls="filtrosAvancadosAudit">
+            Filtros <span class="filtros-contador" id="contadorFiltrosAudit" hidden></span>
+          </button>
+
+          <div class="filtros-avancados" id="filtrosAvancadosAudit">
+          <label class="filtro-modulo">Módulo
+            <select class="filtro-select" id="filtroModuloAudit">
+              <option value="">Todos</option>
+              <option>Obras</option>
+              <option>Equipamentos</option>
+              <option>Solicitações</option>
+              <option>Funcionários</option>
+              <option>Estoque</option>
+              <option>Exportações</option>
+              <option>Sistema</option>
+            </select>
+          </label>
           <div class="filtro-periodo">
             <span class="filtro-rotulo">Período:</span>
             <label>De: <input type="date" id="filtroDataInicio" class="filtro-data"></label>
             <label>Até: <input type="date" id="filtroDataFim" class="filtro-data"></label>
             <button type="button" class="btn-link" id="limparFiltrosDataAudit" hidden>Limpar datas</button>
+          </div>
           </div>
         </div>
 
@@ -434,6 +456,7 @@
             <tr>
               <th>Data e hora</th>
               <th>Ação</th>
+              <th>Módulo</th>
               <th>Item</th>
               <th>Obra</th>
               <th>Detalhes</th>
@@ -661,6 +684,7 @@
 
 <!-- Navegação inferior estilo aplicativo (celular) -->
 <nav class="bottom-nav" id="bottomNav" aria-label="Navegação principal">
+  <span class="bottom-nav-indicador" id="bottomNavIndicador" aria-hidden="true"></span>
   <button type="button" class="bottom-nav-item" id="btnTabResumo" data-tela="resumo">
     <svg class="icone-nav"><use href="#ic-resumo"></use></svg><span>Resumo</span>
   </button>
@@ -1154,6 +1178,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="script.js?v=11"></script>
+<script src="script.js?v=12"></script>
 </body>
 </html>

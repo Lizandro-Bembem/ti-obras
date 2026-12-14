@@ -2074,6 +2074,7 @@ function alternarAbaFuncionarios(aba) {
 }
 
 function alternarTela(tela) {
+    const telaAnterior = telaAtual;
     telaAtual = tela;
     $("#paginaObras").hidden = tela !== "obras";
     $("#paginaFuncionarios").hidden = tela !== "funcionarios";
@@ -2098,6 +2099,9 @@ function alternarTela(tela) {
     else if (tela === "auditoria") renderAuditoria();
     else if (tela === "estoque") renderTudoEstoque();
     else renderTudo();
+
+    if (telaAnterior !== tela) animarEntradaPagina(tela, telaAnterior);
+    atualizarIndicadorNav();
 }
 
 function contar(lista) {
@@ -2158,9 +2162,18 @@ function renderDesligados() {
             : `<span class="etiqueta-alerta-sutil">Pendente Devolução</span>`;
 
         return `
-      <tr class="linha-clicavel" data-abrir-detalhes-deslig="${escapar(d.id)}">
-        <td><span class="nome-destaque"><strong>${escapar(d.nome)}</strong></span> ${etiqueta}</td>
-        <td style="text-align: right;">
+      <tr class="linha-clicavel func-cartao func-desligado" data-abrir-detalhes-deslig="${escapar(d.id)}">
+        <td class="c-func">
+          <div class="func-linha">
+            <span class="func-avatar" aria-hidden="true">${escapar(iniciaisNome(d.nome))}</span>
+            <div class="func-info">
+              <span class="nome-destaque"><strong>${escapar(d.nome)}</strong></span>
+              ${d.dataDesligamento ? `<small class="func-meta">Desligado em ${formatarDataSimples(d.dataDesligamento)}</small>` : ""}
+              <div class="func-tags">${etiqueta}</div>
+            </div>
+          </div>
+        </td>
+        <td class="c-acoes" style="text-align: right;">
           <button class="btn btn-light" type="button" style="padding: 4px 8px; font-size: 0.75rem;">Ver Detalhes</button>
           <button class="btn btn-light" type="button" data-remover-desligado="${escapar(d.id)}" style="padding: 4px 8px; font-size: 0.75rem; color: var(--vermelho-aveludado); margin-left: 4px;">Remover</button>
         </td>
@@ -2306,11 +2319,23 @@ function renderFuncionarios() {
         else if (temTermoPendente) etiqueta = `<span class="etiqueta-pendente-sutil">Termo Pendente</span>`;
 
         const empresas = [...new Set(regs.map((f) => f.empresa).filter(Boolean))].join(" / ");
+        const locais = [...new Set(regs.map((f) => f.local).filter(Boolean))].join(" / ");
+        const meta = [empresas, locais].filter(Boolean).map(escapar).join(" · ");
 
         return `
-      <tr class="linha-clicavel" data-abrir-detalhes-func="${escapar(regs[0].id)}" data-grupo-func="${escapar(g.chave)}">
-        <td><span class="nome-destaque"><strong>${escapar(g.nome)}</strong></span> ${etiqueta}${totalEquips > 1 ? ` <span class="func-qtd-equips" title="Clique para ver todos os equipamentos">${totalEquips} equipamentos</span>` : ""}${empresas ? `<br><small style="color: var(--texto-suave);">${escapar(empresas)}</small>` : ""}${achados}</td>
-        <td style="text-align: right;">
+      <tr class="linha-clicavel func-cartao" data-abrir-detalhes-func="${escapar(regs[0].id)}" data-grupo-func="${escapar(g.chave)}">
+        <td class="c-func">
+          <div class="func-linha">
+            <span class="func-avatar" aria-hidden="true">${escapar(iniciaisNome(g.nome))}</span>
+            <div class="func-info">
+              <span class="nome-destaque"><strong>${escapar(g.nome)}</strong></span>
+              ${meta ? `<small class="func-meta">${meta}</small>` : ""}
+              <div class="func-tags">${etiqueta}<span class="func-qtd-equips" title="Clique para ver os equipamentos">${totalEquips} ${totalEquips === 1 ? "equipamento" : "equipamentos"}</span></div>
+              ${achados}
+            </div>
+          </div>
+        </td>
+        <td class="c-acoes" style="text-align: right;">
           <button class="btn btn-light" type="button" style="padding: 4px 8px; font-size: 0.75rem;">${totalEquips > 1 ? "Ver Equipamentos" : "Ver Detalhes"}</button>
           ${unico ? `<button class="btn btn-light" type="button" data-remover-ativo="${escapar(regs[0].id)}" style="padding: 4px 8px; font-size: 0.75rem; color: var(--vermelho-aveludado); margin-left: 4px;">Remover</button>` : ""}
         </td>
@@ -2350,18 +2375,26 @@ function renderGradeObras() {
                 ? escapar(o.engenheiro)
                 : `<button type="button" class="etiqueta-alerta-sutil" data-editar-obra="${escapar(o.id)}" style="margin-left:0; cursor:pointer;">+ Cadastrar Engenheiro</button>`);
         const adm = isTodas ? "Todas as equipes" : (o.admin ? escapar(o.admin) : "-");
-        const qtdEq = isTodas
-            ? estado.equipamentos.length
-            : estado.equipamentos.filter((e) => e.obra === o.id).length;
+        const equipsObra = isTodas ? estado.equipamentos : estado.equipamentos.filter((e) => e.obra === o.id);
+        const qtdEq = equipsObra.length;
+        const c = contar(equipsObra);
         const selecionada = o.id === obraAtual;
+        // Resumo de situação dos equipamentos (aparece no cartão do celular)
+        const situacao = qtdEq
+            ? [
+                c.online ? `<span class="obra-sit">${c.online} em uso</span>` : "",
+                c.manutencao ? `<span class="obra-sit alerta">${c.manutencao} em manutenção</span>` : "",
+                c.parado ? `<span class="obra-sit">${c.parado} parado(s)</span>` : ""
+            ].join("")
+            : `<span class="obra-sit">Sem equipamentos</span>`;
 
         return `
-      <tr class="linha-clicavel ${selecionada ? "obra-linha-ativa" : ""}" data-obra="${escapar(o.id)}">
-        <td><span class="nome-destaque"><strong>${escapar(o.nome)}</strong></span></td>
-        <td>${eng}</td>
-        <td>${adm}</td>
-        <td style="text-align: center;"><strong>${qtdEq}</strong></td>
-        <td style="text-align: right; white-space: nowrap;">
+      <tr class="linha-clicavel obra-cartao ${isTodas ? "obra-todas" : ""} ${selecionada ? "obra-linha-ativa" : ""}" data-obra="${escapar(o.id)}">
+        <td class="c-nome"><span class="nome-destaque"><strong>${escapar(o.nome)}</strong></span><div class="obra-situacao so-celular">${situacao}</div></td>
+        <td class="c-eng">${eng}</td>
+        <td class="c-adm ${!isTodas && !o.admin ? "cel-oculto" : ""}">${adm}</td>
+        <td class="c-qtd" style="text-align: center;"><strong>${qtdEq}</strong></td>
+        <td class="c-acoes" style="text-align: right; white-space: nowrap;">
           ${!isTodas ? `<button class="btn btn-light" type="button" data-editar-obra="${escapar(o.id)}" style="padding: 4px 8px; font-size: 0.75rem; margin-right: 4px;">Editar</button>` : ""}
           <button class="btn btn-primary" type="button" style="padding: 4px 10px; font-size: 0.75rem;">Abrir Obra</button>
         </td>
@@ -2668,7 +2701,7 @@ function auditoriaFiltrada() {
     if (btnLimparDatas) btnLimparDatas.hidden = (!dataInicioVal && !dataFimVal);
 
     return estado.auditoria.filter((a) => {
-        const atendeTermo = !termo || `${a.acao} ${a.item} ${a.obra} ${a.detalhes}`.toLowerCase().includes(termo);
+        const atendeTermo = !termo || `${a.acao} ${a.item} ${a.obra} ${a.detalhes} ${moduloAuditoria(a)}`.toLowerCase().includes(termo);
 
         let atendeData = true;
         if (timestampInicio && a.data < timestampInicio) atendeData = false;
@@ -2689,7 +2722,10 @@ function auditoriaFiltrada() {
             atendeFiltroCat = acaoMin.includes("exportação") || a.cat === "sistema";
         }
 
-        return atendeTermo && atendeData && atendeFiltroCat;
+        const moduloSel = $("#filtroModuloAudit") ? $("#filtroModuloAudit").value : "";
+        const atendeModulo = !moduloSel || moduloAuditoria(a) === moduloSel;
+
+        return atendeTermo && atendeData && atendeFiltroCat && atendeModulo;
     });
 }
 
@@ -2699,14 +2735,26 @@ function renderAuditoria() {
     const lista = auditoriaFiltrada();
     const mostra = lista.slice(0, 300);
 
-    corpo.innerHTML = mostra.map((a) => `
-    <tr>
-      <td class="audit-data">${formatarDataHora(a.data)}</td>
-      <td><span class="badge online">${escapar(a.acao)}</span></td>
-      <td><strong>${escapar(a.item || "-")}</strong></td>
-      <td>${escapar(a.obra || "-")}</td>
-      <td class="audit-detalhe">${escapar(a.detalhes || "-")}</td>
-    </tr>`).join("");
+    corpo.innerHTML = mostra.map((a) => {
+        const tipo = tipoAuditoria(a);
+        const det = a.detalhes || "";
+        // Detalhes longos ficam recolhidos para não poluir a lista
+        const detHtml = !det
+            ? "-"
+            : det.length > 90
+                ? `<details class="audit-mais"><summary>${escapar(det.slice(0, 80))}… <span>ver mais</span></summary><p>${escapar(det)}</p></details>`
+                : escapar(det);
+        return `
+    <tr class="audit-registro">
+      <td class="audit-data c-data">${formatarDataHora(a.data)}</td>
+      <td class="c-acao"><span class="badge online">${escapar(a.acao)}</span></td>
+      <td class="c-modulo"><span class="audit-tipo ${tipo.perigo ? "perigo" : ""}">${tipo.rotulo}</span><span class="audit-modulo">${moduloAuditoria(a)}</span></td>
+      <td class="c-item"><strong>${escapar(a.item || "-")}</strong></td>
+      <td class="c-obra ${a.obra ? "" : "cel-oculto"}">${escapar(a.obra || "-")}</td>
+      <td class="audit-detalhe c-det ${det ? "" : "cel-oculto"}">${detHtml}</td>
+    </tr>`;
+    }).join("");
+    atualizarContadorFiltrosAudit();
     $("#vazioAudit").hidden = lista.length > 0;
 
     const nota = $("#notaAudit");
@@ -2748,26 +2796,26 @@ function renderResumoObras() {
     $("#corpoResumoObras").innerHTML = dadosObras.map((d) => {
         sU += d.c.online; sM += d.c.manutencao; sP += d.c.parado; sT += d.total; sS += d.sol;
         return `
-      <tr>
-        <td><strong>${escapar(d.nome)}</strong></td>
-        <td>${escapar(d.eng)}</td>
-        <td>${escapar(d.adm)}</td>
-        <td style="text-align: center;"><strong>${d.total}</strong></td>
-        <td style="text-align: center;"><span class="badge online">${d.c.online}</span></td>
-        <td style="text-align: center;"><span class="badge manutencao">${d.c.manutencao}</span></td>
-        <td style="text-align: center;"><span class="badge parado">${d.c.parado}</span></td>
-        <td style="text-align: center;">${d.sol}</td>
+      <tr class="resumo-obra">
+        <td class="c-nome"><strong>${escapar(d.nome)}</strong></td>
+        <td class="c-eng ${d.eng === "-" ? "cel-oculto" : ""}">${escapar(d.eng)}</td>
+        <td class="c-adm ${d.adm === "-" ? "cel-oculto" : ""}">${escapar(d.adm)}</td>
+        <td class="c-total" style="text-align: center;"><strong>${d.total}</strong></td>
+        <td class="c-stat" style="text-align: center;"><span class="badge online">${d.c.online}</span></td>
+        <td class="c-stat ${d.c.manutencao ? "stat-alerta" : ""}" style="text-align: center;"><span class="badge manutencao">${d.c.manutencao}</span></td>
+        <td class="c-stat" style="text-align: center;"><span class="badge parado">${d.c.parado}</span></td>
+        <td class="c-stat" style="text-align: center;">${d.sol}</td>
       </tr>`;
     }).join("");
 
     $("#tfootResumoObras").innerHTML = `
-    <tr>
-      <td colspan="3"><strong>TOTAL GERAL DE OBRAS</strong></td>
-      <td style="text-align: center;"><strong>${sT}</strong></td>
-      <td style="text-align: center;"><span class="badge online">${sU}</span></td>
-      <td style="text-align: center;"><span class="badge manutencao">${sM}</span></td>
-      <td style="text-align: center;"><span class="badge parado">${sP}</span></td>
-      <td style="text-align: center;">${sS}</td>
+    <tr class="resumo-obra resumo-total">
+      <td class="c-nome" colspan="3"><strong>TOTAL GERAL DE OBRAS</strong></td>
+      <td class="c-total" style="text-align: center;"><strong>${sT}</strong></td>
+      <td class="c-stat" style="text-align: center;"><span class="badge online">${sU}</span></td>
+      <td class="c-stat" style="text-align: center;"><span class="badge manutencao">${sM}</span></td>
+      <td class="c-stat" style="text-align: center;"><span class="badge parado">${sP}</span></td>
+      <td class="c-stat" style="text-align: center;">${sS}</td>
     </tr>`;
 
     // 2. Quadro de Estoque (Gaiolas)
@@ -3098,7 +3146,7 @@ function linhasSolic() {
 }
 function linhasAudit() {
     return auditoriaFiltrada().map((a) => ({
-        "Data e hora": formatarDataHora(a.data), "Ação": a.acao, "Item": a.item || "-",
+        "Data e hora": formatarDataHora(a.data), "Ação": a.acao, "Módulo": moduloAuditoria(a), "Item": a.item || "-",
         "Obra": a.obra || "-", "Detalhes": a.detalhes || "-"
     }));
 }
@@ -3379,23 +3427,35 @@ function renderPainelInicial(t) {
     const funcAtivos = agruparFuncionarios(estado.funcionarios);
     const solicPend = estado.solicitacoes.filter((s) => (s.situacao || "Pendente") === "Pendente");
 
-    const cards = [
-        ["total", "ic-equip", t.sT, "Equipamentos em obras", "equip:"],
-        ["", "ic-obras", estado.obras.length, "Obras cadastradas", "obras"],
-        ["", "ic-uso", t.sU, "Em uso", "equip:online"],
-        [t.sM ? "alerta" : "", "ic-manut", t.sM, "Em manutenção", "equip:manutencao"],
-        ["", "ic-alerta", t.sP, "Parados", "equip:parado"],
-        [solicPend.length ? "alerta" : "", "ic-solic", solicPend.length, "Solicitações pendentes", "solic:Pendente"],
-        ["", "ic-funcionarios", funcAtivos.length, "Funcionários ativos", "func:ativos"],
-        ["", "ic-desligado", estado.desligados.length, "Funcionários desligados", "func:desligados"],
-        ["", "ic-estoque", t.totalEstoqueGeral, "Itens no estoque", "estoque"]
+    // Indicadores agrupados por assunto: equipamentos, obras/solicitações e pessoas/estoque
+    const grupos = [
+        ["Equipamentos nas obras", "g-equip", [
+            ["total", "ic-equip", t.sT, "Total", "equip:"],
+            ["", "ic-uso", t.sU, "Em uso", "equip:online"],
+            [t.sM ? "alerta" : "", "ic-manut", t.sM, "Em manutenção", "equip:manutencao"],
+            ["", "ic-alerta", t.sP, "Parados", "equip:parado"]
+        ]],
+        ["Obras e solicitações", "g-obras", [
+            ["", "ic-obras", estado.obras.length, "Obras cadastradas", "obras"],
+            [solicPend.length ? "alerta" : "", "ic-solic", solicPend.length, "Solicitações pendentes", "solic:Pendente"]
+        ]],
+        ["Pessoas e estoque", "g-pessoas", [
+            ["", "ic-funcionarios", funcAtivos.length, "Funcionários ativos", "func:ativos"],
+            ["", "ic-desligado", estado.desligados.length, "Desligados", "func:desligados"],
+            ["", "ic-estoque", t.totalEstoqueGeral, "Itens no estoque", "estoque"]
+        ]]
     ];
-    $("#kpisResumo").innerHTML = cards.map(([cls, ic, v, rot, ir]) => `
-      <button type="button" class="kpi kpi-card ${cls}" data-ir="${ir}">
-        <span class="kpi-icone">${iconeSvg(ic)}</span>
-        <span class="kpi-valor">${v}</span>
-        <span class="kpi-rotulo">${rot}</span>
-      </button>`).join("");
+    $("#kpisResumo").innerHTML = grupos.map(([titulo, cls, cards]) => `
+      <div class="kpi-grupo ${cls}">
+        <h3 class="kpi-grupo-titulo">${titulo}</h3>
+        <div class="kpi-grupo-cards">${cards.map(([c, ic, v, rot, ir]) => `
+          <button type="button" class="kpi kpi-card ${c}" data-ir="${ir}">
+            <span class="kpi-icone">${iconeSvg(ic)}</span>
+            <span class="kpi-valor">${v}</span>
+            <span class="kpi-rotulo">${rot}</span>
+          </button>`).join("")}
+        </div>
+      </div>`).join("");
 
     // Alertas importantes
     const alertas = [];
@@ -3499,4 +3559,126 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Fecha o menu "Mais" ao trocar de tamanho de tela
     window.matchMedia(MQ_CELULAR).addEventListener("change", () => $("#sidebar").classList.remove("aberta"));
+});
+
+/* ==========================================================================
+   REFINAMENTO MOBILE: auditoria, navegação animada, transições e zoom
+   ========================================================================== */
+
+function iniciaisNome(nome) {
+    const partes = String(nome || "").trim().split(/\s+/).filter(Boolean);
+    if (!partes.length) return "?";
+    const ultima = partes.length > 1 ? partes[partes.length - 1][0] : "";
+    return (partes[0][0] + ultima).toUpperCase();
+}
+
+/* Módulo da auditoria deduzido do texto da ação (só para exibir e filtrar; o registro não é alterado) */
+function moduloAuditoria(a) {
+    const t = `${a.acao || ""}`.toLowerCase();
+    if (t.includes("exporta")) return "Exportações";
+    if (t.includes("funcionário") || t.includes("desligad") || t.includes("reserva") || t.includes("baixa")) return "Funcionários";
+    if (t.includes("solicitação")) return "Solicitações";
+    if (t.includes("estoque") || t.includes("gaiola") || t.includes("item")) return "Estoque";
+    if (t.includes("obra")) return "Obras";
+    if (t.includes("equipamento") || t.includes("manutenção")) return "Equipamentos";
+    return "Sistema";
+}
+
+function tipoAuditoria(a) {
+    const mapa = {
+        novo: ["Cadastro", false],
+        edicao: ["Edição", false],
+        remocao: ["Remoção", true],
+        desligamento: ["Desligamento", true],
+        sistema: [String(a.acao || "").toLowerCase().includes("exporta") ? "Exportação" : "Sistema", false]
+    };
+    const [rotulo, perigo] = mapa[a.cat] || ["Registro", false];
+    return { rotulo, perigo };
+}
+
+function atualizarContadorFiltrosAudit() {
+    const n = [$("#filtroModuloAudit"), $("#filtroDataInicio"), $("#filtroDataFim")].filter((el) => el && el.value).length;
+    const cont = $("#contadorFiltrosAudit");
+    if (!cont) return;
+    cont.hidden = !n;
+    cont.textContent = n;
+}
+
+/* ---------- Movimento ---------- */
+const reduzMovimento = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ORDEM_TELAS = ["resumo", "obras", "funcionarios", "estoque", "auditoria"];
+const PAGINA_DA_TELA = { obras: "#paginaObras", funcionarios: "#paginaFuncionarios", auditoria: "#paginaAuditoria", resumo: "#paginaResumo", estoque: "#paginaEstoque" };
+
+/* Entrada da página: desliza levemente na direção da aba escolhida. Só anima; não re-renderiza nada. */
+function animarEntradaPagina(tela, anterior) {
+    const pg = $(PAGINA_DA_TELA[tela]);
+    if (!pg || reduzMovimento()) return;
+    const dir = ORDEM_TELAS.indexOf(tela) >= ORDEM_TELAS.indexOf(anterior) ? 1 : -1;
+    pg.style.setProperty("--dir-entrada", dir);
+    pg.classList.remove("pagina-entrando");
+    void pg.offsetWidth; // reinicia a animação
+    pg.classList.add("pagina-entrando");
+}
+
+/* Pílula que desliza até a aba ativa do rodapé */
+function atualizarIndicadorNav() {
+    const ind = $("#bottomNavIndicador");
+    const ativo = document.querySelector("#bottomNav .bottom-nav-item.ativo");
+    if (!ind) return;
+    if (!ativo || !ativo.offsetWidth) { ind.style.opacity = "0"; return; }
+    ind.style.opacity = "1";
+    ind.style.width = `${ativo.offsetWidth}px`;
+    ind.style.transform = `translateX(${ativo.offsetLeft}px)`;
+}
+
+function animarIcone(btn) {
+    if (!btn || reduzMovimento()) return;
+    btn.classList.remove("tocado");
+    void btn.offsetWidth;
+    btn.classList.add("tocado");
+}
+
+/* ---------- Bloqueio do zoom por gesto (pinça) ---------- */
+function bloquearZoomPorGesto() {
+    // Safari no iPhone ignora "user-scalable=no"; os eventos de gesto precisam ser cancelados
+    ["gesturestart", "gesturechange", "gestureend"].forEach((ev) =>
+        document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
+    // Dois ou mais dedos na tela: impede a ampliação sem afetar a rolagem com um dedo
+    document.addEventListener("touchmove", (e) => {
+        if (e.touches.length > 1 || (typeof e.scale === "number" && e.scale !== 1)) e.preventDefault();
+    }, { passive: false });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    bloquearZoomPorGesto();
+
+    // Auditoria: filtro de módulo e área de filtros recolhível (celular)
+    on("#filtroModuloAudit", "change", renderAuditoria);
+    on("#btnFiltrosAvancadosAudit", "click", (e) => {
+        const barra = $("#barraFiltrosAudit");
+        const aberto = barra.classList.toggle("avancados-abertos");
+        e.currentTarget.setAttribute("aria-expanded", String(aberto));
+    });
+    atualizarContadorFiltrosAudit();
+
+    // Rodapé: animação do ícone ao tocar
+    document.querySelectorAll("#bottomNav .bottom-nav-item").forEach((btn) => {
+        btn.addEventListener("click", () => animarIcone(btn));
+        btn.addEventListener("animationend", () => btn.classList.remove("tocado"));
+    });
+
+    // Menu lateral: resposta visual ao tocar
+    document.querySelectorAll(".sidebar .menu-item-btn").forEach((btn) => {
+        btn.addEventListener("click", () => animarIcone(btn));
+        btn.addEventListener("animationend", () => btn.classList.remove("tocado"));
+    });
+
+    Object.values(PAGINA_DA_TELA).forEach((sel) => {
+        on(sel, "animationend", (e) => { if (e.target === e.currentTarget) e.currentTarget.classList.remove("pagina-entrando"); });
+    });
+
+    atualizarIndicadorNav();
+    window.addEventListener("resize", atualizarIndicadorNav);
+    // A pílula só é posicionada sem transição na primeira vez
+    requestAnimationFrame(() => { const ind = $("#bottomNavIndicador"); if (ind) ind.classList.add("pronto"); });
 });
