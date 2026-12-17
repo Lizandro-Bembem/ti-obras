@@ -941,9 +941,13 @@ document.addEventListener("DOMContentLoaded", () => {
         $("#dlgConfirmarExclusaoEquip").close();
     });
 
-    // ----- Menu lateral (recolher / mobile) -----
-    document.querySelectorAll(".btn-toggle-sidebar").forEach((b) => {
-        b.addEventListener("click", () => document.body.classList.toggle("menu-recolhido"));
+    // ----- Cabeçalho: menu "Mais" (computador) e painel lateral (celular) -----
+    on("#btnMenuSistema", "click", (e) => {
+        e.stopPropagation();
+        const abrir = !$("#menuSistema").classList.contains("aberto");
+        fecharDropdowns();
+        $("#menuSistema").classList.toggle("aberto", abrir);
+        $("#btnMenuSistema").setAttribute("aria-expanded", String(abrir));
     });
     document.addEventListener("click", (ev) => {
         const sb = $("#sidebar");
@@ -1063,8 +1067,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     document.querySelectorAll("[data-filtro-audit]").forEach((btn) => {
         btn.addEventListener("click", (e) => {
-            document.querySelectorAll("[data-filtro-audit]").forEach((b) => b.classList.remove("ativo-filtro-audit"));
+            document.querySelectorAll("[data-filtro-audit]").forEach((b) => { b.classList.remove("ativo-filtro-audit"); b.setAttribute("aria-pressed", "false"); });
             e.currentTarget.classList.add("ativo-filtro-audit");
+            e.currentTarget.setAttribute("aria-pressed", "true");
             filtroAuditoriaAtual = e.currentTarget.dataset.filtroAudit;
             renderAuditoria();
         });
@@ -2064,6 +2069,8 @@ function alternarAbaFuncionarios(aba) {
     const isAtivos = aba === "ativos";
     $("#caixaAbaAtivos").classList.toggle("ativa", isAtivos);
     $("#caixaAbaDesligados").classList.toggle("ativa", !isAtivos);
+    $("#caixaAbaAtivos").setAttribute("aria-pressed", String(isAtivos));
+    $("#caixaAbaDesligados").setAttribute("aria-pressed", String(!isAtivos));
     $("#painelListaAtivos").hidden = !isAtivos;
     $("#painelListaDesligados").hidden = isAtivos;
 
@@ -2080,15 +2087,16 @@ function alternarTela(tela) {
     $("#paginaResumo").hidden = tela !== "resumo";
     $("#paginaEstoque").hidden = tela !== "estoque";
 
-    $("#btnMenuResumo").classList.toggle("ativo", tela === "resumo");
-    $("#btnMenuObras").classList.toggle("ativo", tela === "obras");
-    $("#btnMenuFuncionarios").classList.toggle("ativo", tela === "funcionarios");
-    $("#btnMenuEstoque").classList.toggle("ativo", tela === "estoque");
-    $("#btnMenuAuditoria").classList.toggle("ativo", tela === "auditoria");
-
-    document.querySelectorAll("#bottomNav .bottom-nav-item").forEach((b) => {
-        b.classList.toggle("ativo", b.dataset.tela === tela);
-    });
+    const marcarAtivo = (b, ativo) => {
+        b.classList.toggle("ativo", ativo);
+        if (ativo) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    };
+    marcarAtivo($("#btnMenuResumo"), tela === "resumo");
+    marcarAtivo($("#btnMenuObras"), tela === "obras");
+    marcarAtivo($("#btnMenuFuncionarios"), tela === "funcionarios");
+    marcarAtivo($("#btnMenuEstoque"), tela === "estoque");
+    marcarAtivo($("#btnMenuAuditoria"), tela === "auditoria");
+    document.querySelectorAll("#bottomNav .bottom-nav-item").forEach((b) => marcarAtivo(b, b.dataset.tela === tela));
 
     $("#sidebar").classList.remove("aberta");
 
@@ -2116,6 +2124,8 @@ function fecharDropdowns() {
         const m = $(s);
         if (m) m.hidden = true;
     });
+    $("#menuSistema").classList.remove("aberto");
+    $("#btnMenuSistema").setAttribute("aria-expanded", "false");
 }
 
 function pedirSenhaRemoverAtivo(id) {
@@ -2445,7 +2455,7 @@ function renderKpis() {
         ["parado", "parado", c.parado, "Parados"]
     ];
     kp.innerHTML = itens.map(([cls, st, v, rot]) =>
-        `<div class="kpi ${cls} ${sel === st ? "ativo-kpi" : ""}" data-kpi-status="${st}" role="button" tabindex="0"><div class="kpi-valor">${v}</div><div class="kpi-rotulo">${rot}</div></div>`
+        `<div class="kpi ${cls} ${sel === st ? "ativo-kpi" : ""}" data-kpi-status="${st}" role="button" tabindex="0" aria-pressed="${sel === st}"><div class="kpi-valor">${v}</div><div class="kpi-rotulo">${rot}</div></div>`
     ).join("");
 }
 
@@ -2817,6 +2827,7 @@ function renderResumoObras() {
     </tr>`;
 
     // 2. Quadro de Estoque (Gaiolas)
+    const dadosGaiolas = [];
     let totalEstoqueGeral = 0, totalTiGeral = 0, totalAdmGeral = 0, totalGuardadoGeral = 0, totalEmUsoGeral = 0;
 
     $("#corpoResumoEstoque").innerHTML = GAIOLAS_PADRAO.map((g) => {
@@ -2832,6 +2843,7 @@ function renderResumoObras() {
         totalAdmGeral += adm;
         totalGuardadoGeral += guardado;
         totalEmUsoGeral += emUso;
+        dadosGaiolas.push({ nome: g.nome, total, valores: [guardado, emUso] });
 
         return `
       <tr>
@@ -2854,8 +2866,72 @@ function renderResumoObras() {
       <td style="text-align: center;"><span class="badge manutencao">${totalEmUsoGeral}</span></td>
     </tr>`;
 
+    $("#grafObras").innerHTML = htmlGraficoBarras(
+        dadosObras.map((d) => ({ nome: d.nome, total: d.total, valores: [d.c.online, d.c.manutencao, d.c.parado] }))
+            .sort((a, b) => b.total - a.total),
+        [["uso", "Em uso"], ["manut", "Em manutenção"], ["parado", "Parados"]], "Nenhum equipamento cadastrado nas obras.");
+    $("#grafEstoque").innerHTML = htmlGraficoBarras(dadosGaiolas,
+        [["parado", "Guardados"], ["uso", "Em uso"]], "Nenhum item cadastrado no estoque.");
+    $("#grafSolic").innerHTML = htmlGraficoSolicitacoes();
+
     renderPainelInicial({ sT, sU, sM, sP, totalEstoqueGeral });
     aplicarBuscaResumo();
+}
+
+/* ---------- Gráficos do Resumo ---------- */
+/* Marcas do eixo em números inteiros e redondos: [0, passo, ..., topo] */
+function marcasEixo(maior) {
+    const bruto = Math.max(1, maior) / 4;
+    const pot = 10 ** Math.floor(Math.log10(bruto));
+    const passo = Math.max(1, [1, 2, 5, 10].map((m) => m * pot).find((m) => m >= bruto));
+    return Array.from({ length: Math.ceil(Math.max(1, maior) / passo) + 1 }, (_, i) => i * passo);
+}
+
+/* linhas: [{ nome, total, valores }], series: [[classe, rótulo]] na mesma ordem de valores */
+function htmlGraficoBarras(linhas, series, textoVazio) {
+    if (!linhas.some((l) => l.total)) return `<p class="vazio">${textoVazio}</p>`;
+    const marcas = marcasEixo(Math.max(...linhas.map((l) => l.total)));
+    const topo = marcas[marcas.length - 1];
+    return `
+    <div class="graf-legenda">${series.map(([cls, rot]) => `<span><i class="graf-cor ${cls}"></i>${rot}</span>`).join("")}</div>
+    <div class="graf-barras" style="--passo: ${100 / (marcas.length - 1)}%">
+      ${linhas.map((l) => `
+      <div class="graf-linha" title="${escapar(`${l.nome}: ${series.map(([, rot], i) => `${rot} ${l.valores[i]}`).join(", ")}`)}">
+        <span class="graf-nome">${escapar(l.nome)}</span>
+        <span class="graf-trilho">${series.map(([cls], i) => {
+            const pct = l.valores[i] / topo * 100;
+            return pct ? `<i class="graf-cor ${cls}" style="width: ${pct}%">${pct >= 8 ? l.valores[i] : ""}</i>` : "";
+        }).join("")}</span>
+        <strong class="graf-valor">${l.total}</strong>
+      </div>`).join("")}
+    </div>
+    <div class="graf-linha graf-eixo" aria-hidden="true"><span></span>
+      <span class="graf-marcas">${marcas.map((m) => `<span>${m}</span>`).join("")}</span><span></span>
+    </div>`;
+}
+
+function htmlGraficoSolicitacoes() {
+    const hoje = new Date();
+    const meses = Array.from({ length: 6 }, (_, i) => new Date(hoje.getFullYear(), hoje.getMonth() - 5 + i, 1));
+    const valores = meses.map((m) => estado.solicitacoes.filter((s) => {
+        const d = new Date(s.data);
+        return d.getFullYear() === m.getFullYear() && d.getMonth() === m.getMonth();
+    }).length);
+    if (!valores.some(Boolean)) return `<p class="vazio">Nenhuma solicitação registrada nos últimos 6 meses.</p>`;
+    const marcas = marcasEixo(Math.max(...valores));
+    const topo = marcas[marcas.length - 1];
+    const x = (i) => (i + 0.5) / meses.length * 100;
+    const y = (v) => 100 - v / topo * 100;
+    const rotulo = (m) => m.toLocaleDateString("pt-BR", { month: "short", year: "2-digit" }).replace(". de ", "/").replace(" de ", "/");
+    return `
+    <div class="graf-tempo">
+      ${marcas.map((m) => `<span class="graf-grade" style="top: ${y(m)}%"><span>${m}</span></span>`).join("")}
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <polyline points="${valores.map((v, i) => `${x(i)},${y(v)}`).join(" ")}" vector-effect="non-scaling-stroke"/>
+      </svg>
+      ${valores.map((v, i) => `<span class="graf-ponto" style="left: ${x(i)}%; top: ${y(v)}%" title="${rotulo(meses[i])}: ${v}"><strong>${v}</strong></span>`).join("")}
+    </div>
+    <div class="graf-meses">${meses.map((m) => `<span>${rotulo(m)}</span>`).join("")}</div>`;
 }
 
 function aplicarBuscaResumo() {

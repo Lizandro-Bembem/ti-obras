@@ -110,7 +110,6 @@ body {
     background: rgba(184, 64, 64, 0.15);
 }
 
-.divisor-sidebar { height: 1px; background: var(--cinza-sidebar-borda); margin: 6px 4px; }
 .divisor-interno-form { height: 1px; background: var(--borda-suave); margin: 8px 0; }
 
 .info-backup-rodape {
@@ -236,18 +235,6 @@ body {
     border-color: var(--cinza-sidebar) !important;
     font-weight: 600 !important;
 }
-
-/* Botão de recolher menu (3 linhas) */
-.btn-toggle-sidebar {
-    width: 32px;
-    height: 32px;
-    padding: 6px 8px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 4px;
-}
-.btn-toggle-sidebar span { display: block; width: 16px; height: 2px; background: currentColor; }
 
 /* ---------- Conteúdo Central ---------- */
 .main { padding: 22px 28px 36px; min-width: 0; }
@@ -758,35 +745,6 @@ body.autenticado .login { display: none; }
 
 .obra-linha-ativa { background: #f4f4f1; border-left: 3px solid var(--vermelho-aveludado); }
 
-/* ---------- Menu recolhido (somente desktop) ---------- */
-@media (min-width: 861px) {
-    body.menu-recolhido .app { grid-template-columns: 72px 1fr; }
-    body.menu-recolhido .sidebar { width: 72px; }
-
-    body.menu-recolhido .sidebar .brand span,
-    body.menu-recolhido .sidebar .menu-item-btn,
-    body.menu-recolhido .sidebar .info-backup-rodape span {
-        font-size: 0 !important;
-        text-align: center;
-        padding: 12px 0;
-        justify-content: center;
-    }
-    body.menu-recolhido .sidebar .brand { justify-content: center; padding: 15px 0; }
-    body.menu-recolhido .sidebar .brand .brand-logo { max-width: 100%; padding: 3px 2px; }
-    body.menu-recolhido .sidebar .menu-item-btn::before { font-size: 1.15rem; display: inline-block; }
-
-    body.menu-recolhido #btnMenuResumo::before       { content: "📊"; opacity: 1; }
-    body.menu-recolhido #btnMenuObras::before        { content: "🏗️"; opacity: 0.9; }
-    body.menu-recolhido #btnMenuFuncionarios::before { content: "👥"; opacity: 0.8; }
-    body.menu-recolhido #btnMenuAuditoria::before    { content: "🛡️"; opacity: 0.7; }
-    body.menu-recolhido #btnNovaObra::before         { content: "➕"; opacity: 0.85; }
-    body.menu-recolhido #btnRemoverObra::before      { content: "🗑️"; opacity: 0.75; }
-    body.menu-recolhido #btnBackup::before           { content: "💾"; opacity: 0.6; }
-    body.menu-recolhido #btnRestaurar::before        { content: "📂"; opacity: 0.55; }
-    body.menu-recolhido #btnAlterarSenha::before     { content: "🔑"; opacity: 0.5; }
-    body.menu-recolhido #btnSair::before             { content: "🚪"; opacity: 0.4; }
-}
-
 /* ---------- Responsivo (celular/tablet) ---------- */
 @media (max-width: 860px) {
     .app { grid-template-columns: 1fr; }
@@ -799,7 +757,6 @@ body.autenticado .login { display: none; }
         transform: translateX(-100%);
     }
     .sidebar.aberta { transform: none; }
-    .btn-toggle-sidebar { display: none; }
     .main { padding: 14px 12px 26px; }
     .actions { margin-left: 0; width: 100%; }
 }
@@ -883,7 +840,6 @@ body { font-weight: 400; background: var(--fundo-geral); }
     font-weight: 600;
 }
 .menu-item-btn.item-perigo:hover { color: #f2a5b0; background: rgba(200, 16, 46, 0.14); }
-.divisor-sidebar { background: var(--cinza-sidebar-borda); }
 .info-backup-rodape { color: #8a8a86; }
 
 /* ---------- Painéis e tabelas ---------- */
@@ -1139,12 +1095,6 @@ body:not(.autenticado) .barra-instalar { display: none !important; }
         text-overflow: ellipsis;
         white-space: nowrap;
     }
-}
-
-/* ---------- Desktop: sidebar recolhida continua legível ---------- */
-@media (min-width: 861px) {
-    body.menu-recolhido .sidebar { background: var(--cinza-sidebar); }
-    body.menu-recolhido .sidebar .menu-item-btn.ativo { background: var(--cinza-sidebar-item); }
 }
 
 /* Relação de equipamentos por funcionário */
@@ -1450,7 +1400,6 @@ body:not(.autenticado) .barra-instalar { display: none !important; }
 
 /* ==========================================================================
    REFINAMENTO v12 — superfícies limpas, listas em cartões e navegação animada
-   (a seção de Estoque/Gaiolas é mantida como estava)
    ========================================================================== */
 :root {
     --sombra-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.05);
@@ -1483,18 +1432,18 @@ button, summary, [role="button"], .linha-clicavel { -webkit-tap-highlight-color:
 .kpi.ativo-kpi { box-shadow: 0 0 0 2px var(--texto-principal); }
 .kpi.total.ativo-kpi { box-shadow: 0 0 0 2px var(--vermelho-aveludado); background: var(--cinza-sidebar); color: #ffffff; }
 
-/* Painéis e botões das páginas (fora de Estoque/Gaiolas) */
-.main > div:not(#paginaEstoque) .painel { border: 0; box-shadow: var(--sombra-card); }
-.main > div:not(#paginaEstoque) .btn-light,
-dialog:not(#dlgItemEstoque) .btn-light { background: var(--fundo-hover); border-color: transparent; }
-.main > div:not(#paginaEstoque) .btn-light:hover,
-dialog:not(#dlgItemEstoque) .btn-light:hover { background: #e5e4df; border-color: transparent; }
-.main > div:not(#paginaEstoque) .btn-light.btn-perigo-suave,
+/* Painéis e botões das páginas */
+.main > div .painel { border: 0; box-shadow: var(--sombra-card); }
+.main > div .btn-light,
+dialog .btn-light { background: var(--fundo-hover); border-color: transparent; }
+.main > div .btn-light:hover,
+dialog .btn-light:hover { background: #e5e4df; border-color: transparent; }
+.main > div .btn-light.btn-perigo-suave,
 dialog .btn-light.btn-perigo-suave { background: var(--vermelho-fundo-suave); border-color: transparent; color: var(--vermelho-aveludado); }
-.main > div:not(#paginaEstoque) .btn-primary:hover { background: var(--preto-hover); }
-.main > div:not(#paginaEstoque) .btn,
+.main > div .btn-primary:hover { background: var(--preto-hover); }
+.main > div .btn,
 .dash-atalhos .atalho { transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease; }
-.main > div:not(#paginaEstoque) .btn:active,
+.main > div .btn:active,
 .dash-atalhos .atalho:active { transform: scale(0.97); }
 
 /* ---------- 2. Símbolo da Campbel sem fundo ---------- */
@@ -1664,7 +1613,7 @@ dialog .btn-light.btn-perigo-suave { background: var(--vermelho-fundo-suave); bo
     .so-celular { display: block; }
     table.tabela-cartoes td.cel-oculto { display: none !important; }
 
-    .main > div:not(#paginaEstoque) .painel { border-radius: 14px; }
+    .main > div .painel { border-radius: 14px; }
     /* Menu fechado não projeta sombra na borda esquerda da tela */
     .sidebar { box-shadow: none; }
     .sidebar.aberta { box-shadow: 10px 0 30px rgba(16, 24, 40, 0.2); }
@@ -2010,7 +1959,6 @@ dialog .btn-light.btn-perigo-suave { background: var(--vermelho-fundo-suave); bo
 /* ==========================================================================
    17. RITMO DAS ANIMAÇÕES (v13)
    Páginas: ~400 ms · microinterações: 250–350 ms · curva de desaceleração natural
-   (a seção de Estoque/Gaiolas mantém seus próprios efeitos)
    ========================================================================== */
 :root {
     --curva-suave: cubic-bezier(0.22, 1, 0.36, 1);      /* desacelera suavemente, sem tranco */
@@ -2050,14 +1998,14 @@ dialog .btn-light.btn-perigo-suave { background: var(--vermelho-fundo-suave); bo
     100% { transform: scale(1); }
 }
 
-/* Botões, cartões e elementos interativos (fora de Estoque/Gaiolas) */
-.main > div:not(#paginaEstoque) .btn,
-dialog:not(#dlgItemEstoque) .btn,
+/* Botões, cartões e elementos interativos */
+.main > div .btn,
+dialog .btn,
 .dash-atalhos .atalho {
     transition: background var(--t-micro) var(--curva-suave), color var(--t-micro) var(--curva-suave),
         box-shadow var(--t-micro) var(--curva-suave), transform 0.25s var(--curva-suave);
 }
-.main > div:not(#paginaEstoque) .kpi,
+.main > div .kpi,
 .kpi-card,
 .caixa-func-card,
 .alerta-item,
@@ -2065,8 +2013,8 @@ dialog:not(#dlgItemEstoque) .btn,
     transition: transform var(--t-micro) var(--curva-suave), box-shadow var(--t-micro) var(--curva-suave),
         background var(--t-micro) var(--curva-suave);
 }
-.main > div:not(#paginaEstoque) .linha-clicavel,
-.main > div:not(#paginaEstoque) .nome-destaque { transition: background 0.25s var(--curva-suave), color 0.25s var(--curva-suave); }
+.main > div .linha-clicavel,
+.main > div .nome-destaque { transition: background 0.25s var(--curva-suave), color 0.25s var(--curva-suave); }
 .toast { transition: transform 0.35s var(--curva-suave), opacity 0.35s var(--curva-suave); }
 
 @media (max-width: 860px) {
@@ -2092,4 +2040,220 @@ dialog:not(#dlgItemEstoque) .btn,
 
     .btn-filtros-avancados::after { transition: transform var(--t-micro) var(--curva-suave); }
     .avancados-abertos .filtros-avancados { animation: conteudoSubir 0.32s var(--curva-suave); }
+}
+/* ==========================================================================
+   REDESENHO v14 — cabeçalho horizontal, cartões amplos e gráficos
+   Vale para todos os módulos, inclusive Estoque/Gaiolas. Mesma paleta.
+   ========================================================================== */
+:root {
+    --raio-card: 16px;
+    --espaco: 24px;
+    --grafico-parado: #8c919d;
+}
+
+:focus-visible { outline: 2px solid var(--texto-principal); outline-offset: 2px; }
+.sidebar.aberta :focus-visible { outline-color: #ffffff; }
+
+.app { display: block; }
+.main { max-width: 1440px; margin: 0 auto; padding: 32px 32px 56px; }
+
+/* ---------- Título da página e ações ---------- */
+.topbar { background: none; box-shadow: none; padding: 0; margin-bottom: var(--espaco); gap: 12px 16px; }
+.topbar h1 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.03em; }
+.topbar .sub { font-size: 0.9rem; margin-top: 4px; }
+.actions { gap: 8px; }
+.btn { font-size: 0.82rem; padding: 8px 14px; border-radius: 10px; }
+.main .topbar .btn-light { background: var(--fundo-card); border-color: var(--borda-suave); }
+.main .topbar .btn-light:hover { background: var(--fundo-hover); }
+.main .topbar .btn-light.btn-perigo-suave { border-color: var(--vermelho-borda-suave); }
+.main .topbar .btn-light.btn-perigo-suave:hover { background: var(--vermelho-fundo-suave); }
+.dropdown-menu { border-radius: 12px; padding: 6px; min-width: 170px; box-shadow: var(--sombra-card-hover); }
+.dropdown-menu button { font-size: 0.82rem; padding: 9px 12px; border-radius: 8px; }
+
+/* ---------- Cartões, tabelas e filtros ---------- */
+.painel, .dash-bloco, .kpi, .faixa-backup { border-radius: var(--raio-card); }
+.painel, .kpis, .dash-grade, .graficos, .caixas-selecao-func, .faixa-backup { margin-bottom: var(--espaco); }
+.painel-head { padding: 20px 24px 16px; border-bottom: 0; }
+.painel-head h2, .dash-bloco-titulo { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.015em; }
+.dash-bloco { padding: 20px 24px; }
+.dash-bloco-titulo { margin-bottom: 14px; }
+.dash-bloco-titulo + .sub { margin: -12px 0 16px; }
+.faixa-backup { padding: 12px 16px; }
+
+input[type="search"] { padding: 9px 12px; border-radius: 10px; font-size: 0.84rem; }
+.barra-filtros { background: none; border-bottom: 0; padding: 0 24px 16px; gap: 10px 16px; font-size: 0.82rem; }
+.filtro-select, .filtro-data { font-size: 0.82rem; padding: 7px 10px; border-radius: 10px; }
+/* Filtro em uso fica destacado */
+.filtro-select:has(option:checked:not([value=""])) { border-color: var(--cinza-sidebar); box-shadow: inset 0 0 0 1px var(--cinza-sidebar); font-weight: 600; }
+.filtro-chips .btn { padding: 6px 12px; font-size: 0.8rem; border-radius: 999px; }
+.contagem { font-size: 0.8rem; }
+
+th { text-transform: none; letter-spacing: 0; font-size: 0.78rem; padding: 12px 16px; border-bottom: 0; white-space: nowrap; }
+td { padding: 14px 16px; font-size: 0.87rem; }
+td strong { font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { padding-left: 24px; }
+th:last-child, td:last-child { padding-right: 24px; }
+.tabela-totais td { padding: 14px 16px; border-top: 1px solid var(--borda-suave); }
+.tabela-totais td:first-child { padding-left: 24px; }
+.badge { border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.etiqueta-pendente-sutil, .etiqueta-alerta-sutil, .etiqueta-concluido-sutil { font-family: inherit; font-size: 0.72rem; border-radius: 999px; padding: 2px 8px; }
+.sel-situacao { font: inherit; font-size: 0.82rem; padding: 6px 8px; border: 1px solid var(--borda-suave); border-radius: 8px; background: #ffffff; color: var(--texto-principal); }
+.acoes { white-space: nowrap; text-align: right; }
+.rodape-tabela { background: none; padding: 12px 24px; }
+.rodape-tabela:not(:has(> :not([hidden]))) { display: none; }
+.vazio { padding: 36px 24px; font-size: 0.87rem; }
+.graficos .vazio { padding: 28px 0; }
+.historico-lista { padding: 4px 24px 20px; }
+
+/* ---------- Indicadores: nome em cima, valor em destaque ---------- */
+.kpis { gap: 16px; }
+.kpi { padding: 18px 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.kpi-rotulo, .kpi-card .kpi-rotulo { order: 1; margin: 0; font-size: 0.82rem; font-weight: 500; text-transform: none; letter-spacing: 0; }
+.kpi-valor { order: 2; margin-top: auto; font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kpi-icone { margin-bottom: 2px; }
+.kpis-dash { gap: var(--espaco); }
+.kpi-grupo-cards { gap: 16px; }
+.kpi-grupo-titulo { font-size: 0.87rem; text-transform: none; letter-spacing: 0; color: var(--texto-principal); margin: 0 0 10px; }
+
+.dash-saudacao { background: var(--fundo-card); color: var(--texto-principal); box-shadow: var(--sombra-card); padding: 18px 24px; margin-bottom: var(--espaco); }
+.dash-ola, .dash-data { color: var(--texto-suave); }
+.dash-data { text-transform: none; }
+.dash-data::first-letter { text-transform: uppercase; }
+.dash-grade { gap: var(--espaco); align-items: start; }
+.alerta-item { padding: 12px; border-radius: 12px; }
+.dash-alertas { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
+.btn-icone { font-family: inherit; font-size: 0.8rem; }
+.dash-atalhos { gap: 10px; }
+.atalho { border: 0; border-radius: 12px; padding: 16px 8px; font-size: 0.8rem; }
+.caixa-func-card { padding: 11px 16px; }
+
+/* ---------- Gráficos ---------- */
+.graficos { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--espaco); }
+.graf-obras { grid-row: span 2; }
+.graficos > * { min-width: 0; }
+.graf-cor.uso { background: var(--cinza-sidebar); color: #ffffff; }
+.graf-cor.manut { background: var(--vermelho-aveludado); color: #ffffff; }
+.graf-cor.parado { background: var(--grafico-parado); color: var(--cinza-sidebar); }
+.graf-legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.8rem; margin-bottom: 12px; }
+.graf-legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.graf-legenda .graf-cor { width: 10px; height: 10px; border-radius: 3px; }
+.graf-linha { display: grid; grid-template-columns: minmax(80px, 30%) 1fr 32px; align-items: center; gap: 12px; font-size: 0.82rem; }
+.graf-barras .graf-linha:hover .graf-nome { font-weight: 600; }
+.graf-nome { line-height: 1.25; }
+.graf-trilho {
+    display: flex;
+    align-items: center;
+    height: 30px;
+    border-right: 1px solid var(--borda-suave);
+    background: repeating-linear-gradient(90deg, var(--borda-suave) 0 1px, transparent 1px var(--passo));
+}
+.graf-trilho .graf-cor { height: 18px; font-size: 0.7rem; font-weight: 600; font-style: normal; line-height: 18px; text-align: center; overflow: hidden; }
+.graf-trilho .graf-cor + .graf-cor { border-left: 2px solid var(--fundo-card); }
+.graf-trilho .graf-cor:last-child { border-radius: 0 4px 4px 0; }
+.graf-valor { text-align: right; font-variant-numeric: tabular-nums; }
+.graf-marcas { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--texto-suave); }
+.graf-marcas span { width: 0; display: flex; justify-content: center; }
+
+.graf-tempo { position: relative; height: 150px; margin: 20px 0 0 28px; }
+.graf-tempo svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.graf-tempo polyline { fill: none; stroke: var(--vermelho-aveludado); stroke-width: 2px; stroke-linejoin: round; }
+.graf-grade { position: absolute; left: 0; right: 0; border-top: 1px solid var(--borda-suave); }
+.graf-grade span { position: absolute; right: 100%; margin-right: 8px; transform: translateY(-50%); font-size: 0.72rem; color: var(--texto-suave); }
+.graf-ponto { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--vermelho-aveludado); box-shadow: 0 0 0 2px var(--fundo-card); }
+.graf-ponto strong { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); font-size: 0.78rem; }
+.graf-meses { display: flex; margin: 8px 0 0 28px; font-size: 0.72rem; color: var(--texto-suave); }
+.graf-meses span { flex: 1; text-align: center; }
+
+/* ---------- Janelas ---------- */
+dialog { border-radius: var(--raio-card); }
+dialog form, .modal-card-conteudo { padding: 24px; gap: 14px; }
+dialog h3, .modal-cabecalho h3 { font-size: 1.15rem; letter-spacing: -0.015em; }
+/* Campos encolhem junto com a janela em telas estreitas */
+dialog form { grid-template-columns: minmax(0, 1fr); }
+dialog label, dialog input, dialog select, dialog textarea { min-width: 0; max-width: 100%; }
+dialog label { gap: 5px; font-size: 0.82rem; }
+dialog input, dialog select, dialog textarea { font-size: 0.87rem; padding: 9px 11px; border-radius: 10px; }
+#dlgFuncionario { padding: 0; border-radius: var(--raio-card); }
+.login-card { border-radius: var(--raio-card); padding: 32px 28px; }
+.login input, .login .btn { border-radius: 10px; padding: 11px 12px; }
+
+/* ---------- Computador: barra de navegação horizontal ---------- */
+@media (min-width: 861px) {
+    .sidebar {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px 24px;
+        height: 64px;
+        padding: 0 max(32px, calc((100% - 1376px) / 2));
+        overflow: visible;
+        background: var(--fundo-card);
+        border-right: 0;
+        border-bottom: 1px solid var(--borda-suave);
+        z-index: 58;
+    }
+    .brand { color: var(--texto-principal); padding: 0; font-size: 1rem; font-weight: 700; white-space: nowrap; }
+    .brand .brand-logo { padding: 0; background: none; border-radius: 0; height: 24px; }
+    .sidebar-menu, .menu-global { display: flex; align-items: center; gap: 4px; }
+    .menu-global { margin-left: auto; position: relative; }
+    .menu-item-btn { width: auto; padding: 8px 14px; border-radius: 999px; font-size: 0.87rem; color: var(--texto-suave); white-space: nowrap; }
+    .menu-item-btn:hover { background: var(--fundo-hover); color: var(--texto-principal); }
+    .menu-item-btn.ativo, .menu-item-btn.ativo:hover { background: var(--cinza-sidebar); color: #ffffff; }
+    .menu-item-btn::after { display: none; }
+    #btnBackup { border-color: var(--borda-suave); color: var(--texto-principal); font-weight: 600; }
+    #btnMenuSistema[aria-expanded="true"] { background: var(--fundo-hover); color: var(--texto-principal); }
+    .menu-sistema {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: calc(100% + 8px);
+        min-width: 230px;
+        padding: 6px;
+        background: var(--fundo-card);
+        border: 1px solid var(--borda-suave);
+        border-radius: 12px;
+        box-shadow: var(--sombra-card-hover);
+    }
+    .menu-sistema.aberto { display: grid; }
+    .menu-sistema .menu-item-btn { width: 100%; border-radius: 8px; color: var(--texto-principal); }
+    .info-backup-rodape { margin: 4px 0 0; padding: 10px 14px 6px; border-top: 1px solid var(--borda-suave); font-size: 0.75rem; color: var(--texto-suave); }
+}
+@media (min-width: 861px) and (max-width: 1060px) {
+    .sidebar { gap: 12px; padding: 0 20px; }
+    .main { padding: 24px 20px 48px; }
+    .menu-item-btn { padding: 8px 10px; font-size: 0.82rem; }
+    .brand span { display: none; }
+    .graficos, .dash-grade { grid-template-columns: 1fr; }
+}
+
+/* ---------- Celular e tablet ---------- */
+@media (max-width: 860px) {
+    :root { --espaco: 16px; }
+    .main { padding: 18px 14px calc(88px + env(safe-area-inset-bottom)); }
+    .topbar { border-radius: 0; padding: 0; }
+    .topbar h1 { font-size: 1.4rem; }
+    .actions .btn { min-height: 42px; }
+    .main > div .painel, .dash-bloco { border-radius: var(--raio-card); }
+    .painel-head { padding: 16px 16px 12px; }
+    .barra-filtros { padding: 0 16px 14px; }
+    .barra-filtros-audit { padding: 0 16px 14px; }
+    .filtro-chips .btn { min-height: 36px; }
+    .dash-bloco, .dash-saudacao { padding: 16px; }
+    .kpis { gap: 10px; }
+    #kpis { grid-template-columns: repeat(2, 1fr); }
+    .kpi, .kpi-card { padding: 14px; }
+    .kpi-valor, .kpi-card .kpi-valor { font-size: 1.6rem; }
+    .kpi-rotulo, .kpi-card .kpi-rotulo { font-size: 0.76rem; }
+    .kpi-grupo-cards { gap: 10px; }
+    .graficos { grid-template-columns: 1fr; }
+    .graf-obras { grid-row: auto; }
+    .rodape-tabela { padding: 12px 16px; }
+    .historico-lista { padding: 4px 16px 16px; }
+    .sidebar-menu, .menu-global, .menu-sistema { display: grid; gap: 3px; }
+    .menu-global { border-top: 1px solid var(--cinza-sidebar-borda); padding-top: 12px; flex: 1; align-content: start; }
+    #btnMenuSistema { display: none; }
+    .sidebar { z-index: 64; width: 260px; }
+    .menu-item-btn { font-size: 0.9rem; padding: 11px 12px; }
+    .info-backup-rodape { padding: 12px; }
+    /* Campos com 16px evitam o zoom automático do iPhone ao focar */
+    input[type="search"], .filtro-select, .filtro-data, dialog input, dialog select, dialog textarea, .login input { font-size: 16px; }
 }

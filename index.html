@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#161616">
 </head>
@@ -108,41 +108,37 @@
 
 <div class="app">
 
-  <!-- Menu lateral -->
-  <aside class="sidebar" id="sidebar">
+  <!-- Cabeçalho: barra horizontal no computador, menu "Mais" no celular -->
+  <header class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" src="logo.jpg" alt="Campbel">
       <span>TI em Obras</span>
     </div>
 
-    <nav class="sidebar-menu">
-      <button class="menu-item-btn" id="btnMenuResumo" type="button">Resumo Geral Consolidado</button>
-      <button class="menu-item-btn ativo" id="btnMenuObras" type="button">Obras</button>
+    <nav class="sidebar-menu" aria-label="Módulos do sistema">
+      <button class="menu-item-btn" id="btnMenuResumo" type="button">Resumo</button>
+      <button class="menu-item-btn ativo" id="btnMenuObras" type="button" aria-current="page">Obras</button>
       <button class="menu-item-btn" id="btnMenuFuncionarios" type="button">Funcionários</button>
       <button class="menu-item-btn" id="btnMenuEstoque" type="button">Estoque</button>
       <button class="menu-item-btn" id="btnMenuAuditoria" type="button">Auditoria</button>
-
-
-      <div class="divisor-sidebar"></div>
-
-      <button class="menu-item-btn" id="btnInstalarApp" type="button" hidden>
-        <svg class="icone-pequeno"><use href="#ic-instalar"></use></svg>
-        Instalar no celular
-      </button>
-      <button class="menu-item-btn" id="btnBackup" type="button">Salvar Backup</button>
-      <button class="menu-item-btn" id="btnRestaurar" type="button">Restaurar Backup</button>
-      <input type="file" id="arquivoBackup" accept=".json,application/json" hidden>
-
-      <div class="divisor-sidebar"></div>
-
-      <button class="menu-item-btn" id="btnAlterarSenha" type="button">Alterar Senha</button>
-      <button class="menu-item-btn" id="btnSair" type="button">Sair</button>
     </nav>
 
-    <div class="info-backup-rodape">
-      <span id="infoBackup"></span>
+    <div class="menu-global">
+      <button class="menu-item-btn" id="btnBackup" type="button">Salvar Backup</button>
+      <button class="menu-item-btn" id="btnMenuSistema" type="button" aria-expanded="false" aria-controls="menuSistema">Mais <span aria-hidden="true">▾</span></button>
+      <div class="menu-sistema" id="menuSistema">
+        <button class="menu-item-btn" id="btnInstalarApp" type="button" hidden>
+          <svg class="icone-pequeno"><use href="#ic-instalar"></use></svg>
+          Instalar no celular
+        </button>
+        <button class="menu-item-btn" id="btnRestaurar" type="button">Restaurar Backup</button>
+        <input type="file" id="arquivoBackup" accept=".json,application/json" hidden>
+        <button class="menu-item-btn" id="btnAlterarSenha" type="button">Alterar Senha</button>
+        <button class="menu-item-btn" id="btnSair" type="button">Sair</button>
+        <p class="info-backup-rodape" id="infoBackup"></p>
+      </div>
     </div>
-  </aside>
+  </header>
 
   <main class="main">
     <div class="faixa-backup" id="faixaBackup" role="alert" hidden>
@@ -158,7 +154,6 @@
     <!-- ================= PÁGINA 1: OBRAS E EQUIPAMENTOS ================= -->
     <div id="paginaObras">
       <header class="topbar">
-        <button class="btn btn-light btn-toggle-sidebar" type="button" title="Recolher/expandir menu" aria-label="Recolher/expandir menu"><span></span><span></span><span></span></button>
         <button type="button" class="btn btn-light btn-voltar" id="btnVoltarListaObras" hidden>← Voltar</button>
         <div>
           <h1 id="tituloObra">Obras</h1>
@@ -183,7 +178,7 @@
             <span class="sub" id="qtdObrasGrade"></span>
           </div>
           <div class="botoes-linha">
-            <input type="search" id="buscaObraLista" placeholder="Buscar obra, engenheiro ou responsável...">
+            <input type="search" id="buscaObraLista" placeholder="Buscar obra, engenheiro ou responsável..." aria-label="Buscar obra, engenheiro ou responsável">
           </div>
         </div>
         <div class="tabela-wrap">
@@ -209,7 +204,7 @@
         <div class="painel-head">
           <h2>Equipamentos</h2>
           <div class="botoes-linha">
-            <input type="search" id="busca" placeholder="Buscar por nome, tipo ou responsável">
+            <input type="search" id="busca" placeholder="Buscar por nome, tipo ou responsável" aria-label="Buscar por nome, tipo ou responsável">
           </div>
         </div>
         <div class="barra-filtros">
@@ -293,7 +288,6 @@
     <!-- ================= PÁGINA 2: FUNCIONÁRIOS ================= -->
     <div id="paginaFuncionarios" hidden>
       <header class="topbar">
-        <button class="btn btn-light btn-toggle-sidebar" type="button" title="Recolher/expandir menu" aria-label="Recolher/expandir menu"><span></span><span></span><span></span></button>
         <div>
           <h1>Funcionários</h1>
           <p class="sub">Controle de funcionários ativos, desligados e equipamentos entregues</p>
@@ -341,8 +335,8 @@
         <div class="painel-head">
           <h2>Lista de Funcionários Ativos</h2>
           <div class="botoes-linha">
-            <input type="search" id="buscaFuncionario" placeholder="Pesquisar funcionário ativo...">
-            <input type="search" id="buscaEquipFunc" placeholder="Pesquisar equipamento...">
+            <input type="search" id="buscaFuncionario" placeholder="Pesquisar funcionário ativo..." aria-label="Pesquisar funcionário ativo">
+            <input type="search" id="buscaEquipFunc" placeholder="Pesquisar equipamento..." aria-label="Pesquisar equipamento">
           </div>
         </div>
         <div class="tabela-wrap" id="wrapListaFunc">
@@ -363,7 +357,7 @@
         <div class="painel-head">
           <h2>Lista de Funcionários Desligados</h2>
           <div class="botoes-linha">
-            <input type="search" id="buscaDesligado" placeholder="Pesquisar funcionário desligado...">
+            <input type="search" id="buscaDesligado" placeholder="Pesquisar funcionário desligado..." aria-label="Pesquisar funcionário desligado">
           </div>
         </div>
         <div class="tabela-wrap">
@@ -384,7 +378,6 @@
     <!-- ================= PÁGINA 3: AUDITORIA EXCLUSIVA ================= -->
     <div id="paginaAuditoria" hidden>
       <header class="topbar">
-        <button class="btn btn-light btn-toggle-sidebar" type="button" title="Recolher/expandir menu" aria-label="Recolher/expandir menu"><span></span><span></span><span></span></button>
         <div>
           <h1>Auditoria do Sistema</h1>
           <p class="sub">Histórico completo de registros, alterações e exportações</p>
@@ -405,7 +398,7 @@
         <div class="painel-head">
           <h2>Registros de Auditoria</h2>
           <div class="botoes-linha">
-            <input type="search" id="buscaAudit" placeholder="Buscar no histórico de auditoria">
+            <input type="search" id="buscaAudit" placeholder="Buscar no histórico de auditoria" aria-label="Buscar no histórico de auditoria">
           </div>
         </div>
 
@@ -470,7 +463,6 @@
     <!-- ================= PÁGINA 4: RESUMO GERAL CONSOLIDADO ================= -->
     <div id="paginaResumo" hidden>
       <header class="topbar">
-        <button class="btn btn-light btn-toggle-sidebar" type="button" title="Recolher/expandir menu" aria-label="Recolher/expandir menu"><span></span><span></span><span></span></button>
         <div>
           <h1>Resumo Geral Consolidado</h1>
           <p class="sub">Total de equipamentos, solicitações e estoque de todas as gaiolas</p>
@@ -511,12 +503,31 @@
         </div>
       </section>
 
+      <!-- Gráficos: mesmos números dos quadros abaixo -->
+      <section class="graficos">
+        <div class="dash-bloco graf-obras">
+          <h3 class="dash-bloco-titulo">Equipamentos por obra</h3>
+          <p class="sub">Quantidade de equipamentos, por situação</p>
+          <div id="grafObras"></div>
+        </div>
+        <div class="dash-bloco">
+          <h3 class="dash-bloco-titulo">Estoque por gaiola</h3>
+          <p class="sub">Quantidade de itens, por status</p>
+          <div id="grafEstoque"></div>
+        </div>
+        <div class="dash-bloco">
+          <h3 class="dash-bloco-titulo">Solicitações por mês</h3>
+          <p class="sub">Quantidade de solicitações registradas nos últimos 6 meses</p>
+          <div id="grafSolic"></div>
+        </div>
+      </section>
+
       <!-- Quadro de Obras -->
       <section class="painel">
         <div class="painel-head">
           <h2>Quadro Geral de Obras</h2>
           <div class="botoes-linha">
-            <input type="search" id="buscaResumoObra" placeholder="Buscar por obra ou engenheiro">
+            <input type="search" id="buscaResumoObra" placeholder="Buscar por obra ou engenheiro" aria-label="Buscar por obra ou engenheiro">
           </div>
         </div>
         <div class="tabela-wrap">
@@ -566,7 +577,6 @@
     <!-- ================= PÁGINA 5: ESTOQUE E GAIOLAS ================= -->
     <div id="paginaEstoque" hidden>
       <header class="topbar">
-        <button class="btn btn-light btn-toggle-sidebar" type="button" title="Recolher/expandir menu" aria-label="Recolher/expandir menu"><span></span><span></span><span></span></button>
         <button type="button" class="btn btn-light btn-voltar" id="btnVoltarListaGaiolas" hidden>← Voltar</button>
         <div>
           <h1 id="tituloGaiola">Estoque</h1>
@@ -596,7 +606,7 @@
             <span class="sub">Gaiolas de 01 a 06 disponíveis</span>
           </div>
           <div class="botoes-linha">
-            <input type="search" id="buscaGaiolaLista" placeholder="Buscar gaiola...">
+            <input type="search" id="buscaGaiolaLista" placeholder="Buscar gaiola..." aria-label="Buscar gaiola">
           </div>
         </div>
         <div class="tabela-wrap">
@@ -618,7 +628,7 @@
         <div class="painel-head">
           <h2 id="tituloTabelaGaiola">Itens da Gaiola</h2>
           <div class="botoes-linha">
-            <input type="search" id="buscaEstoque" placeholder="Buscar por nome, tipo ou setor">
+            <input type="search" id="buscaEstoque" placeholder="Buscar por nome, tipo ou setor" aria-label="Buscar por nome, tipo ou setor">
           </div>
         </div>
         <div class="barra-filtros">
@@ -1173,6 +1183,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="script.js?v=13"></script>
+<script src="script.js?v=14"></script>
 </body>
 </html>
